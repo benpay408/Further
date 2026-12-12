@@ -618,27 +618,44 @@ function drawTiles(x,l,W,H,dpr){const L=LAY[l],n0=P.s*dpr*360/256;let z=Math.max
 
 // ---------- trail lines (OpenStreetMap via Overpass) ----------
 const OSM=new Map(),OSMP=new Set(),CELL=.2;let osmT=0,osmBusy=false,osmQ=[];
-const OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+const OVP=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+let ovpErr="",ovpGood=0;
+async function ovp(q,tmo){let last="";for(let k=0;k<OVP.length;k++){const ep=OVP[(ovpGood+k)%OVP.length];
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),(tmo||45)*1000);
+    const r=await fetch(ep,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ac.signal});clearTimeout(tm);
+    if(r.ok){const j=await r.json();ovpGood=(ovpGood+k)%OVP.length;ovpErr="";return j}last="server said "+r.status}catch(e){last=e.name==="AbortError"?"timed out":"no connection"}}
+  ovpErr=last;return null}
 const cellKey=(i,j)=>i+"_"+j;
 function osmQuery(s,w,n,e){const b=`(${s},${w},${n},${e})`;
-  return `[out:json][timeout:40];(way["highway"="track"]${b};way["4wd_only"="yes"]${b};way["highway"~"^(unclassified|service|residential)$"]["surface"~"unpaved|gravel|dirt|ground|rock|compacted|fine_gravel|sand|earth|mud"]${b};way["highway"="path"]["motor_vehicle"~"yes|designated|permissive"]${b};way["highway"="path"]["atv"~"yes|designated"]${b};way["highway"="path"]["motorcycle"~"yes|designated"]${b};);out geom tags;`}
+  return `[out:json][timeout:60];(way["highway"="track"]${b};way["4wd_only"="yes"]${b};way["highway"~"^(unclassified|service|residential|tertiary)$"]["surface"~"unpaved|gravel|dirt|ground|rock|compacted|fine_gravel|sand|earth|mud"]${b};way["highway"="path"]["motor_vehicle"~"yes|designated|permissive"]${b};way["highway"="path"]["atv"~"yes|designated"]${b};way["highway"="path"]["motorcycle"~"yes|designated"]${b};);out geom tags;`}
 function osmParse(j){return (j.elements||[]).filter(e=>e.geometry&&e.geometry.length>1).map(e=>{const t=e.tags||{};
   const cls=t["4wd_only"]==="yes"||/grade[45]/.test(t.tracktype||"")?2:t.highway==="track"?0:t.highway==="path"?3:1;
   const nm=t.name||(t.ref?(/^\d/.test(t.ref)?"FS "+t.ref:t.ref):"");
-  return [nm,cls,e.geometry.flatMap(g=>[+g.lon.toFixed(5),+g.lat.toFixed(5)])]})}
-function osmLoad(key,arr){OSM.set(key,arr.map(([n,c,a])=>{const f=new Float32Array(a.length);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(let i=0;i<a.length;i+=2){const xx=a[i],yy=M(a[i+1]);f[i]=xx;f[i+1]=yy;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}return {n,c,f,bb:[x0,y0,x1,y1]}}))}
-async function osmFetchCell(i,j,force){const k=cellKey(i,j);if(OSMP.has(k)||(!force&&OSM.has(k)))return true;OSMP.add(k);
-  if(!force){try{const got=await idbDo("readonly",s=>s.get(k),"osm");if(got){osmLoad(k,got.d);if(!(navigator.onLine&&Date.now()-got.at>12096e5)){OSMP.delete(k);return true}}}catch(e){}}
-  if(!navigator.onLine){OSMP.delete(k);return false}
-  const s=i*CELL,w=j*CELL;
-  for(const ep of OVP){try{const r=await fetch(ep,{method:"POST",body:"data="+encodeURIComponent(osmQuery(s.toFixed(3),w.toFixed(3),(s+CELL).toFixed(3),(w+CELL).toFixed(3))),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
-    if(!r.ok)continue;const d=osmParse(await r.json());osmLoad(k,d);try{await idbDo("readwrite",st=>st.put({d,at:Date.now()},k),"osm")}catch(e){}OSMP.delete(k);return true}catch(e){}}
-  OSMP.delete(k);return false}
+  return [nm,cls,e.geometry.flatMap(g=>[+g.lon.toFixed(5),+g.lat.toFixed(5)]),t.ref||""]})}
+function osmLoad(key,arr){OSM.set(key,arr.map(([n,c,a,ref])=>{const f=new Float32Array(a.length);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<a.length;i+=2){const xx=a[i],yy=M(a[i+1]);f[i]=xx;f[i+1]=yy;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}return {n,c,f,ref:ref||"",bb:[x0,y0,x1,y1]}}))}
+const OSMF=new Map();// cell -> time of last failed try
+// load a set of cells: saved copies first, then ONE network request for everything still missing
+async function osmFetchCells(L,force){const need=[];
+  for(const [i,j] of L){const k=cellKey(i,j);if(OSMP.has(k)||(!force&&OSM.has(k)))continue;
+    if(!force){try{const got=await idbDo("readonly",s=>s.get(k),"osm");if(got){osmLoad(k,got.d);if(!(navigator.onLine&&Date.now()-got.at>12096e5))continue}}catch(e){}}
+    if(!force&&Date.now()-(OSMF.get(k)||0)<45000)continue;need.push([i,j])}
+  if(!need.length)return true;if(!navigator.onLine)return false;
+  for(let n0=0;n0<need.length;n0+=9){const grp=need.slice(n0,n0+9);grp.forEach(([i,j])=>OSMP.add(cellKey(i,j)));
+    const s=Math.min(...grp.map(g=>g[0]))*CELL,n=(Math.max(...grp.map(g=>g[0]))+1)*CELL,w=Math.min(...grp.map(g=>g[1]))*CELL,e=(Math.max(...grp.map(g=>g[1]))+1)*CELL;
+    const j=await ovp(osmQuery(s.toFixed(3),w.toFixed(3),n.toFixed(3),e.toFixed(3)),70);
+    if(!j){grp.forEach(([i,jj])=>{OSMP.delete(cellKey(i,jj));OSMF.set(cellKey(i,jj),Date.now())});return false}
+    const d=osmParse(j);
+    for(const [i,jj] of grp){const k=cellKey(i,jj),cs=i*CELL,cw=jj*CELL;
+      const part=d.filter(([,,a])=>{for(let q=0;q<a.length;q+=2)if(a[q+1]>=cs&&a[q+1]<cs+CELL&&a[q]>=cw&&a[q]<cw+CELL)return true;return false});
+      osmLoad(k,part);try{await idbDo("readwrite",st=>st.put({d:part,at:Date.now()},k),"osm")}catch(err){}OSMP.delete(k)}}
+  return true}
+const osmFetchCell=(i,j,force)=>osmFetchCells([[i,j]],force);
 function osmCells(a,b,c,d){const L=[];for(let i=Math.floor(IM(a)/CELL);i<=Math.floor(IM(b)/CELL);i++)for(let j=Math.floor(c/CELL);j<=Math.floor(d/CELL);j++)L.push([i,j]);return L}
 function osmEnsure(){clearTimeout(osmT);osmT=setTimeout(async()=>{if(S.osm===false||!VB||IM(VB.b)-IM(VB.a)>.7)return;
   const L=osmCells(VB.a,VB.b,VB.c,VB.d).filter(([i,j])=>!OSM.has(cellKey(i,j))&&!OSMP.has(cellKey(i,j)));if(!L.length||L.length>16)return;
-  osmStatus("Loading trail lines…");let any=false;for(const [i,j] of L){if(await osmFetchCell(i,j))any=true}osmStatus("");if(any)queue()},500)}
+  osmStatus("Loading trail lines…");const ok=await osmFetchCells(L);
+  if(!ok&&navigator.onLine)osmStatus("Trail lines didn't load ("+(ovpErr||"server busy")+"). Move the map to try again.");else osmStatus("");queue()},500)}
 function osmStatus(t){if(t){$("mnote").textContent=t;$("mnote").hidden=false}else setNote()}
 const OCOL=["#ff8c1a","#f2c230","#e0322a","#b05cd6"];
 function drawOsm(x,X,Ym,span){if(S.osm===false)return;const vx0=VB.c,vx1=VB.d,vy0=VB.a,vy1=VB.b;const items=[];
@@ -678,7 +695,7 @@ $("offGo").onclick=async()=>{const p=offPlan();if(!p.n)return;offStop=false;$("o
   const upd=()=>{$("offBar").style.width=(done/jobs.length*100)+"%";$("offMsg").textContent=`Saving ${done.toLocaleString()} of ${jobs.length.toLocaleString()}${fail?` · ${fail} failed`:""}`};
   let idx=0;const worker=async()=>{while(idx<jobs.length&&!offStop){const u=jobs[idx++];try{if(!(await cache.match(u))){let r;try{r=await fetch(u,{mode:"cors"})}catch(e){r=await fetch(u,{mode:"no-cors"})}if(r&&(r.ok||r.type==="opaque"))await cache.put(u,r);else fail++}}catch(e){fail++}done++;if(done%10===0)upd()}};
   await Promise.all([1,2,3,4,5,6].map(worker));upd();
-  if(S.osm!==false&&!offStop){$("offMsg").textContent="Saving trail lines…";const C=osmCells(VB.a,VB.b,VB.c,VB.d).slice(0,60);for(const [i,j] of C){if(offStop)break;await osmFetchCell(i,j)}}
+  if(S.osm!==false&&!offStop){$("offMsg").textContent="Saving trail lines…";await osmFetchCells(osmCells(VB.a,VB.b,VB.c,VB.d).slice(0,60))}
   const nm=SEL!=null?trails[SEL].n:"Area near "+IM((VB.a+VB.b)/2).toFixed(2)+", "+((VB.c+VB.d)/2).toFixed(2);
   if(!offStop){let A=[];try{A=JSON.parse(localStorage.getItem("otp-off")||"[]")}catch(e){}A.unshift({id:Date.now().toString(36),name:nm,n:jobs.length,at:new Date().toLocaleDateString(),bb:[VB.a,VB.b,VB.c,VB.d],ls:p.ls,z:+$("offZ").value,ref:Date.now()});try{localStorage.setItem("otp-off",JSON.stringify(A.slice(0,30)))}catch(e){}}
   $("offMsg").textContent=offStop?"Stopped. What finished is saved.":`Saved for offline${fail?` (${fail} tiles failed; try again with signal)`:""}. Turn on Airplane Mode to test.`;
@@ -708,24 +725,41 @@ function rtFit(id){const r=RTM.get(id);if(!r)return;let [x0,y0,x1,y1]=r.bb;const
   renderPeek();const pk=$("peek"),bot=(pk.hidden?20:(mr.bottom-pk.getBoundingClientRect().top)+14),side=innerWidth<900?62:20;
   const aw=W-20-side,ah=Math.max(60,H-top-bot),s=Math.min(aw/(x1-x0),ah/(y1-y0));
   const b=y1+((ah-(y1-y0)*s)/2+top)/s,c=x0-((aw-(x1-x0)*s)/2+10)/s;VB={a:b-H/s,b,c,d:c+W/s};drawMap()}
+let rtErr={};
+function buildRoute(id,S2){const t=trails[id];const pts=[[t.la,t.lo]];if(t.ela!=null)pts.push([t.ela,t.elo]);
+  const near=(p,q2)=>hav(p[1],p[0],q2[1],q2[0])<0.02;const n=S2.length,par=[...Array(n).keys()],fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const a=S2[i],b=S2[j];const ends=[a[0],a[a.length-1]];if(ends.some(e=>b.some(v=>near(e,v))))par[fd(i)]=fd(j)}
+  let best=-1,bd=1e9;S2.forEach((s,i)=>{for(const v of s){const d=Math.min(...pts.map(([la,lo])=>hav(la,lo,v[1],v[0])));if(d<bd){bd=d;best=i}}});
+  if(best<0||bd>2)return null;
+  const root=fd(best),keep=S2.filter((s,i)=>fd(i)===root);let mi=0;keep.forEach(s=>{for(let i=1;i<s.length;i++)mi+=hav(s[i-1][1],s[i-1][0],s[i][1],s[i][0])});
+  if(mi<.3)return null;
+  return {at:Date.now(),mi,segs:keep.map(s=>s.flatMap(v=>[+v[0].toFixed(5),+v[1].toFixed(5)]))}}
+// look for named ways in trail lines already on the phone
+function localRoute(id,rx){const t=trails[id];const pts=[[t.la,t.lo]];if(t.ela!=null)pts.push([t.ela,t.elo]);const S2=[];
+  const seen=new Set();for(const arr of OSM.values())for(const it of arr){if(!(rx.test(it.n)||rx.test(it.ref)))continue;const sk=it.f[0]+","+it.f[1]+","+it.f.length;if(seen.has(sk))continue;seen.add(sk);
+    const g=[];for(let i=0;i<it.f.length;i+=2)g.push([it.f[i],IM(it.f[i+1])]);
+    if(g.some(v=>pts.some(([la,lo])=>hav(la,lo,v[1],v[0])<5)))S2.push(g)}
+  return S2.length?buildRoute(id,S2):null}
+function setRoute(id,r){RT[id]=r;saveRT();rtPrep(id);delete rtErr[id];if(SEL===id&&!selMoved&&!(S.active&&GEO.follow))rtFit(id);else queue();renderPeek()}
 async function ensureRoute(id,force){const t=trails[id];if(!t||t.l==null)return;const r=RT[id];
-  if(!force&&r&&(r.segs||Date.now()-r.at<6048e5))return;if(RTP.has(id)||!navigator.onLine)return;RTP.add(id);renderPeek();
-  const key=coreName(t.n);if(!key){RTP.delete(id);return}
+  if(!force&&r&&(r.segs||Date.now()-r.at<6048e5))return;if(RTP.has(id))return;
+  const key=coreName(t.n);if(!key)return;const rx=new RegExp(rxEsc(key),"i");
+  let got=localRoute(id,rx);if(got){setRoute(id,got);return}
+  if(!navigator.onLine){rtErr[id]="offline";renderPeek();return}
+  RTP.add(id);delete rtErr[id];renderPeek();
+  // 1) load trail lines around the trailhead (also makes them available offline), then look again
   const pts=[[t.la,t.lo]];if(t.ela!=null)pts.push([t.ela,t.elo]);
-  const rx=rxEsc(key),q=`[out:json][timeout:40];(${pts.map(([la,lo])=>`way["highway"]["name"~"${rx}",i](around:7000,${la},${lo});relation["route"]["name"~"${rx}",i](around:7000,${la},${lo});`).join("")});out geom;`;
-  let J=null;for(const ep of OVP){try{const res=await fetch(ep,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});if(res.ok){J=await res.json();break}}catch(e){}}
-  RTP.delete(id);if(!J){renderPeek();return}
-  const bad=/^(footway|cycleway|steps|bridleway|pedestrian|corridor|proposed|construction)$/;const S=[];
-  for(const e of J.elements||[]){if(e.type==="way"&&e.geometry&&!bad.test(e.tags?.highway||""))S.push(e.geometry.map(g=>[g.lon,g.lat]));
-    if(e.type==="relation")for(const m of e.members||[])if(m.type==="way"&&m.geometry)S.push(m.geometry.map(g=>[g.lon,g.lat]))}
-  // keep the connected network nearest the trailhead
-  const near=(p,q2)=>hav(p[1],p[0],q2[1],q2[0])<0.02;const n=S.length,par=[...Array(n).keys()],fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;const a=S[i],b=S[j];const ends=[a[0],a[a.length-1]];if(ends.some(e=>b.some(v=>near(e,v))))par[fd(i)]=fd(j)}
-  let best=-1,bd=1e9;S.forEach((s,i)=>{for(const v of s){const d=Math.min(...pts.map(([la,lo])=>hav(la,lo,v[1],v[0])));if(d<bd){bd=d;best=i}}});
-  if(best<0||bd>2){RT[id]={at:Date.now(),none:1};saveRT();RTM.delete(id);renderPeek();return}
-  const root=fd(best),keep=S.filter((s,i)=>fd(i)===root);let mi=0;keep.forEach(s=>{for(let i=1;i<s.length;i++)mi+=hav(s[i-1][1],s[i-1][0],s[i][1],s[i][0])});
-  RT[id]={at:Date.now(),mi,segs:keep.map(s=>s.flatMap(v=>[+v[0].toFixed(5),+v[1].toFixed(5)]))};saveRT();rtPrep(id);
-  if(SEL===id&&!selMoved&&!(S.active&&GEO.follow))rtFit(id);else queue();renderPeek()}
+  const cells=[];pts.forEach(([la,lo])=>{for(const dla of [-.05,0,.05])for(const dlo of [-.06,0,.06]){const c=[Math.floor((la+dla)/CELL),Math.floor((lo+dlo)/CELL)];if(!cells.some(x=>x[0]===c[0]&&x[1]===c[1]))cells.push(c)}});
+  await osmFetchCells(cells);got=localRoute(id,rx);if(got){RTP.delete(id);setRoute(id,got);return}
+  // 2) ask for any road or trail with that name nearby
+  const q=`[out:json][timeout:40];(${pts.map(([la,lo])=>`way["highway"]["name"~"${rxEsc(key)}",i](around:7000,${la},${lo});relation["route"]["name"~"${rxEsc(key)}",i](around:7000,${la},${lo});`).join("")});out geom;`;
+  const J=await ovp(q,45);RTP.delete(id);
+  if(!J){rtErr[id]=ovpErr||"server busy";renderPeek();return}
+  const bad=/^(footway|cycleway|steps|bridleway|pedestrian|corridor|proposed|construction)$/;const S2=[];
+  for(const e of J.elements||[]){if(e.type==="way"&&e.geometry&&!bad.test(e.tags?.highway||""))S2.push(e.geometry.map(g=>[g.lon,g.lat]));
+    if(e.type==="relation")for(const m of e.members||[])if(m.type==="way"&&m.geometry)S2.push(m.geometry.map(g=>[g.lon,g.lat]))}
+  got=buildRoute(id,S2);if(got){setRoute(id,got);return}
+  RT[id]={at:Date.now(),none:1};saveRT();RTM.delete(id);renderPeek()}
 function drawRoute(x,X,Ym){if(SEL==null)return;const r=RTM.get(SEL);if(!r)return;
   const path=()=>{x.beginPath();for(const f of r.segs)for(let i=0;i<f.length;i+=2){const sx=X(f[i]),sy=Ym(f[i+1]);i?x.lineTo(sx,sy):x.moveTo(sx,sy)}};
   x.lineJoin="round";x.lineCap="round";x.setLineDash([]);
@@ -735,8 +769,9 @@ function drawRoute(x,X,Ym){if(SEL==null)return;const r=RTM.get(SEL);if(!r)return
 function routeLine(t){if(t.l==null)return "";const r=RT[t.id];
   if(RTP.has(t.id))return `<div class="small mut">Finding the route on the map…</div>`;
   if(RTM.has(t.id))return `<div class="small"><b style="color:var(--acc)">━</b> Route shown: about ${RTM.get(t.id).mi.toFixed(1)} mi mapped in OpenStreetMap. <button class="lnk" data-rfit="${t.id}">Zoom to route</button></div>`;
-  if(r&&r.none)return `<div class="small mut">No matching route found in OpenStreetMap; the pin marks the trailhead.</div>`;
-  return navigator.onLine?"":`<div class="small mut">Connect once to load this route.</div>`}
+  if(rtErr[t.id])return `<div class="small mut">${rtErr[t.id]==="offline"?"Route not saved on this phone yet. Connect once to load it.":"Couldn't load the route ("+esc(rtErr[t.id])+")."} <button class="lnk" data-rtry="${t.id}">Try again</button></div>`;
+  if(r&&r.none)return `<div class="small mut">No matching route found in OpenStreetMap; the pin marks the trailhead. <button class="lnk" data-rtry="${t.id}">Search again</button></div>`;
+  return `<div class="small mut">Looking for the route…</div>`}
 
 // ---------- basemap (Natural Earth, public domain; drawn on a canvas under the pins) ----------
 let BM=null;
@@ -873,7 +908,7 @@ function renderPeek(){const el=$("peek");if(SEL==null||(S.active&&+S.active.tid=
   <div class="acts"><a class="btn pri" href="#plan" data-plan="${t.id}">Plan day</a><button class="btn" data-start="${t.id}">Start trail</button><button class="btn" data-more aria-expanded="${peekMore}">${peekMore?"Less":"More"}</button></div>
   <div class="acts"${peekMore?"":" hidden"}><a class="btn" href="${gmaps(t)}" target="_blank" rel="noopener">Directions</a><button class="btn" data-off="${t.id}">Save offline</button><button class="btn" data-det="${t.id}">Details</button><a class="btn" href="https://earth.google.com/web/@${t.la},${t.lo},2500a,7000d,35y,0h,55t,0r" target="_blank" rel="noopener">Satellite 3D</a></div>`}
 let peekMore=false;
-$("peek").addEventListener("click",e=>{if(e.target.closest("[data-more]")){peekMore=!peekMore;renderPeek();return}const rf=e.target.closest("[data-rfit]");if(rf){rtFit(+rf.dataset.rfit);return}
+$("peek").addEventListener("click",e=>{const rt0=e.target.closest("[data-rtry]");if(rt0){const id=+rt0.dataset.rtry;delete rtErr[id];if(RT[id]&&RT[id].none)delete RT[id];ensureRoute(id,true);return}if(e.target.closest("[data-more]")){peekMore=!peekMore;renderPeek();return}const rf=e.target.closest("[data-rfit]");if(rf){rtFit(+rf.dataset.rfit);return}
   const of0=e.target.closest("[data-off]");if(of0){const t=trails[+of0.dataset.off];ensureRoute(t.id);if(RTM.has(t.id)){rtFit(t.id);layUI();offUsage();$("layDlg").showModal();return}const la2=t.t==="T"&&t.ela!=null?t.ela:t.la,lo2=t.t==="T"&&t.elo!=null?t.elo:t.lo;
     fit([[Math.min(t.la,la2)-.04,Math.min(t.lo,lo2)-.04],[Math.max(t.la,la2)+.04,Math.max(t.lo,lo2)+.04]]);VB.a+=(VB.b-VB.a)*.12;VB.b-=(VB.b-VB.a)*.12;drawMap();layUI();offUsage();$("layDlg").showModal();return}
   const st0=e.target.closest("[data-start]");if(st0){startTrail(+st0.dataset.start);return}
@@ -1260,7 +1295,7 @@ async function refreshAreas(){if(refreshing||!navigator.onLine||S.autoRef===fals
     tilesFor(ba,bb,bc,bd,Math.max(8,a.z-6),a.z).forEach(([z,xx,y])=>(a.ls||["topo"]).forEach(l=>jobs.push(tileUrl(l,z,xx,y))));
     let i=0;const w=async()=>{while(i<jobs.length&&navigator.onLine){const u=jobs[i++];try{let r;try{r=await fetch(u,{mode:"cors",cache:"reload"})}catch(e){r=await fetch(u,{mode:"no-cors",cache:"reload"})}if(r&&(r.ok||r.type==="opaque"))await cache.put(u,r)}catch(e){}}};
     await Promise.all([w(),w(),w()]);
-    if(S.osm!==false)for(const [ci,cj] of osmCells(ba,bb,bc,bd).slice(0,60)){if(!navigator.onLine)break;await osmFetchCell(ci,cj,true)}
+    if(S.osm!==false)await osmFetchCells(osmCells(ba,bb,bc,bd).slice(0,60),true)
     if(navigator.onLine){const B=getAreas(),m=B.find(x=>x.id===a.id);if(m){m.ref=Date.now();putAreas(B)}}}
   refreshing=false;queue()}
 window.addEventListener("online",()=>setTimeout(refreshAreas,3000));

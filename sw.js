@@ -1,5 +1,5 @@
 // Further offline cache. Bump V whenever you upload new app files.
-const V="otp-app-2026-12-11k",TILES="otp-tiles";
+const V="otp-app-2026-12-11m",TILES="otp-tiles";
 const CORE=["./","./index.html","./basemap.json","./zips.json","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./icon-512-maskable.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
