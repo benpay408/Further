@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a3426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Further">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Further</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout v2: compact sticky header, bottom tab bar on phones, filters in a sheet, compact trail cards with details folded,
+   plan results first with settings in accordions. Same trailhead-sign brown, white ground, blaze orange accent. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#1d1915,#efe9e2);--mut:light-dark(#6b625a,#a99f95);--line:light-dark(#e4ddd5,#3a322c);--card:light-dark(#faf8f5,#201b17);--sign:light-dark(#4a3426,#2b1e15);--signink:#f6efe6;--acc:#ff6a13;--g:#1f8a4c;--b:#1f5fbf;--k:light-dark(#111,#e9e9e9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(14px,3vw,32px) max(4vw,14px)}.wrap{max-width:1100px;margin:0 auto}
+a{color:inherit}button,input,select{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1b0d03}
+input,select{min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:14px}.nowrap{white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+[hidden]{display:none!important}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sign);color:var(--signink);border-bottom:4px solid var(--acc);position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+.hbar{max-width:1100px;margin:0 auto;padding:10px max(4vw,14px);display:flex;align-items:center;gap:10px 14px}
+header h1{font-size:clamp(24px,5vw,34px);flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homechip{flex:none;min-height:40px;max-width:52vw;border-radius:999px;border:1px solid #ffffff55;background:transparent;color:var(--signink);padding:0 14px;display:inline-flex;gap:6px;align-items:center;font-weight:600;cursor:pointer}
+.homechip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.homechip svg{flex:none}
+.sv{font-size:13px;opacity:.7;white-space:nowrap}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--sign);border-top:1px solid #ffffff22;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:6px 2px;text-decoration:none;color:#f6efe6b3;font:600 13px Barlow,sans-serif}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav.tabs a[aria-current=page]{color:var(--acc)}
+@media(max-width:600px){.sv{display:none}}
+@media(min-width:900px){body{padding-bottom:0}nav.tabs{position:static;display:flex;gap:4px;background:none;border:0;padding:0;flex:none}
+  nav.tabs a{display:flex;gap:6px;min-height:40px;padding:0 12px;border-radius:8px;font-size:16px}nav.tabs svg{width:18px;height:18px}
+  nav.tabs a[aria-current=page]{background:#ffffff1f;color:#fff}}
+</style>
+<header><div class="hbar">
+  <h1>Further</h1>
+  <span class="sv" id="saveState"></span>
+  <button class="homechip" id="editHome" aria-label="Home address"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3z"/></svg><span id="homeLbl">Set home</span></button>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#trails"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-4 6 10z"/></svg>Trails</a>
+    <a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Day plan</a>
+    <a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Log</a>
+    <a href="#fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-8z"/></svg>Fire</a>
+    <a href="#sos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>SOS</a>
+  </nav>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.note{border-left:4px solid var(--acc);background:var(--card);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px}
+dialog{border:0;border-radius:14px;padding:0;max-width:520px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dlg{padding:20px;display:grid;gap:12px}.dlg label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.dlg h2{font-size:28px}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:700px){dialog.sheet{margin:auto;border-radius:14px}}
+.dlg label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}.chk input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--acc)}
+</style>
+<dialog id="homeDlg"><form class="dlg" id="homeForm">
+  <h2>Your home</h2>
+  <label>Street address <span class="mut small" style="font-weight:400">used for exact Google Maps directions</span><input id="hAddr" autocomplete="street-address" placeholder="123 Main St, Denver, CO"></label>
+  <label>ZIP code <span class="mut small" style="font-weight:400">used for distance estimates in the app</span><input id="hZip" inputmode="numeric" maxlength="5" placeholder="80202" required></label>
+  <div id="hMsg" class="small mut"></div>
+  <div class="row"><button type="button" class="btn" id="hCancel">Cancel</button><button class="btn pri">Save home</button></div>
+</form></dialog>
+
+<dialog id="filtDlg" class="sheet"><div class="dlg">
+  <h2>Filters</h2>
+  <label>State<select id="fs"><option value="">All states</option></select></label>
+  <label>Max distance from home: <span id="fdV">any</span><input type="range" id="fd" min="25" max="1500" step="25" value="1500" style="accent-color:var(--acc)"></label>
+  <label>Trail length<select id="fl"><option value="">Any length</option><option value="0-8">Under 8 mi</option><option value="8-20">8 to 20 mi</option><option value="20-50">20 to 50 mi</option><option value="50-999">50+ mi (multi-day)</option><option value="net">Parks and trail networks</option></select></label>
+  <label>Sort<select id="fo"><option value="dist">Closest first</option><option value="rate">Easiest first</option><option value="len">Shortest first</option><option value="name">Name</option></select></label>
+  <label class="chk"><input type="checkbox" id="fo2"> Only trails in their typical season now</label>
+  <div class="row"><button type="button" class="btn" id="fClear">Clear filters</button><button type="button" class="btn pri" id="fShow">Show trails</button></div>
+</div></dialog>
+
+<style>
+#v-trails.on{display:grid;grid-template-rows:auto auto}
+.mapw{position:relative;height:max(340px,58vh);background:light-dark(#e9e3d6,#1d1915);overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#map:active{cursor:grabbing}
+.mtop{position:absolute;top:10px;left:10px;right:10px;z-index:3;display:grid;gap:8px;pointer-events:none}
+.mtop>*{pointer-events:auto}
+.sbar{display:flex;gap:8px}.sbar input{flex:1;box-shadow:0 2px 10px #0003;border-color:transparent}
+.sbar .btn{box-shadow:0 2px 10px #0003;border-color:transparent;background:var(--bg)}
+.badge[hidden]{display:none}
+.badge{background:var(--acc);color:#1b0d03;border-radius:999px;font-size:13px;min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px}
+.chips{display:flex;gap:6px}
+.hs{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;box-shadow:0 1px 6px #0002}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mctl{position:absolute;right:10px;bottom:26px;z-index:3;display:grid;gap:6px}
+.mctl button{width:44px;height:44px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);font:700 22px Barlow,sans-serif;box-shadow:0 2px 10px #0003;cursor:pointer}
+.mctl button.fitb{font-size:13px}.sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}.mctl button{display:grid;place-items:center}.mctl button.on{color:#1a73e8}
+.mnote{position:absolute;left:10px;right:64px;bottom:28px;z-index:2;font-size:12px;color:var(--mut);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 8px;border-radius:6px}
+.peek[hidden],.mnote[hidden]{display:none}
+.peek{position:absolute;left:10px;right:64px;bottom:24px;z-index:4;background:var(--bg);border-radius:14px;box-shadow:0 4px 20px #0005;padding:12px 14px;display:grid;gap:6px}
+.peek h3{font-size:22px;display:flex;gap:8px;align-items:center;padding-right:36px}
+.peek .x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer}
+.sheetl{position:relative;z-index:5;background:var(--bg);border-radius:16px 16px 0 0;margin-top:-14px;padding:6px max(4vw,14px) 20px}
+.sheetl::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.rt{display:inline-block;flex:none;vertical-align:middle}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:4px 0 10px}
+.count{font-family:"Barlow Condensed";font-size:22px;font-weight:600}
+.list{display:grid;gap:10px}
+.tr{border:1px solid var(--line);border-radius:12px;padding:12px 14px 4px;background:var(--card);display:grid;gap:6px;scroll-margin:80px}
+.tr.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.trt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tr h3{font-size:23px}
+.tbtn{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tbtn:focus-visible{outline:3px solid var(--acc)}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px}.meta b{font-weight:600}
+.pill{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.open{background:#1f8a4c22;color:light-dark(#156b39,#6fd49a)}.closed{background:#c0392b22;color:light-dark(#a3271b,#ff9b8f)}.unk{background:#88888822;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{min-height:42px;font-size:15px}
+.tr>.acts .btn{flex:1 1 100px}.peek .acts{gap:6px}.peek .acts .btn{flex:1 1 30%;min-height:38px;font-size:14px;padding:0 6px}.btn:disabled{opacity:.45;cursor:default}
+.more{border-top:1px solid var(--line);margin-top:6px}
+.more>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:15px;color:var(--mut)}
+.more>summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}
+.more[open]>summary::after{transform:rotate(-135deg);margin-top:6px}
+.more>div{display:grid;gap:8px;padding-bottom:12px}
+.hl{display:flex;flex-wrap:wrap;gap:6px}
+.hc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:4px 4px 4px 8px;font-size:14px;background:var(--bg);flex-wrap:wrap}
+.hc .hk{font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px}
+.ob .hk{background:#ff6a1326;color:light-dark(#9a3a00,#ffad7a)}.vw .hk{background:#1f5fbf22;color:light-dark(#1a4f9e,#8fb6ff)}
+.hc a{font-weight:600;font-size:13px;padding:6px 8px;border-radius:6px;background:var(--card);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.about{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.about>summary{min-height:48px;display:flex;align-items:center;font-weight:600}
+.about>div{padding-bottom:12px;display:grid;gap:8px}
+@media(min-width:900px){
+  #v-trails.on{grid-template-columns:420px minmax(0,1fr);grid-template-rows:none;height:calc(100vh - 64px)}
+  .mapw{order:2;height:auto}
+  .sheetl{order:1;margin:0;border-radius:0;overflow-y:auto;border-right:1px solid var(--line);padding-top:14px}
+  .sheetl::before{display:none}
+  .peek{right:auto;width:380px}
+}
+</style>
+<main>
+<section class="view" id="v-trails">
+  <div class="mapw">
+    <canvas id="base" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
+    <svg id="map" role="img" aria-label="Map of trails. Drag to pan, use the plus and minus buttons to zoom, tap a pin to preview a trail."></svg>
+    <div class="mtop">
+      <div class="sbar"><input id="fq" type="search" placeholder="Search trail, area or county" aria-label="Search trails"><button class="btn" id="fOpen">Filters <span class="badge" id="fBadge" hidden></span></button></div>
+      <div class="chips hs" id="fr" aria-label="Difficulty"></div>
+    </div>
+    <div class="mctl"><button id="zlay" aria-label="Map layers and offline maps"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button><button id="zloc" aria-label="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fitb" aria-label="Fit all results">Fit</button></div>
+    <div class="mnote" id="mnote">Loading map…</div>
+    <div class="peek" id="peek" hidden></div>
+  </div>
+  <div class="sheetl">
+    <div class="note small" id="instHint" hidden style="margin:4px 0 10px;display:flex;gap:8px;align-items:center"><span style="flex:1">Install it: in Safari tap <b>Share</b>, then <b>Add to Home Screen</b>. It then opens full screen and works offline.</span><button class="btn" id="instX" style="min-height:36px;padding:0 10px">OK</button></div>
+    <div class="lhead"><span class="count" id="cnt"></span><span class="mut small" id="sortLbl"></span></div>
+    <div class="list" id="list"></div>
+    <details class="about"><summary>About this trail data</summary><div class="small">
+      <p class="note" style="margin:0">Ratings, lengths, coordinates and season windows are approximate, from widely published trail guides. Season windows are <b>typical years, not live status</b>; snow, washouts and agency orders decide each year. Confirm with the land manager before you go.</p>
+      <p class="mut" style="margin:0">Pins mark the trailhead (approximate). The map has no road, terrain or land-ownership layer; use Directions or the land manager's map for navigation.</p>
+      <p class="mut" style="margin:0">Photo and video buttons open Google Images and YouTube. Video links sort by view count, since YouTube no longer shows ratings.</p>
+      <p class="mut" style="margin:0">States with no entry here (for example CT, DE, HI, RI) have few or no public full-size 4x4 trails that I could list with confidence. Check that state's OHV program.</p>
+    </div></details>
+  </div>
+</section>
+
+<style>
+.plan{display:grid;gap:16px}
+@media(min-width:900px){.plan{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;margin-bottom:16px}
+.pick label,.accb label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.sideh{font-size:26px;margin-bottom:10px}
+.acc{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px}
+.acc>summary{min-height:54px;padding:0 14px;display:flex;align-items:center;gap:10px}
+.acc>summary b{font:700 21px "Barlow Condensed",sans-serif;flex:none}
+.acc>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px}
+.acc[open]>summary::after{transform:rotate(-135deg);margin:4px 0 0}
+.sum{flex:1;text-align:right;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum.need{color:light-dark(#a3271b,#ff9b8f);font-weight:600}
+.accb{padding:0 14px 14px;display:grid;gap:12px}
+.big{font-family:"Barlow Condensed";font-size:clamp(44px,9vw,64px);font-weight:700;line-height:1}
+.bar{display:flex;height:46px;border-radius:8px;overflow:hidden;margin:14px 0 6px;position:relative}
+.bar div{display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff;overflow:hidden;white-space:nowrap}
+.sd{background:#6b625a}.sa{background:#b07a3c}.st{background:var(--sign)}.sl{background:#1f8a4c}
+.sun{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--acc)}
+.tl{list-style:none;padding:0;margin:12px 0 0;display:grid}
+.tl li{display:grid;grid-template-columns:5.2em 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tl time{font-family:"Barlow Condensed";font-size:20px;font-weight:600;white-space:nowrap}
+.warn{color:light-dark(#a3271b,#ff9b8f);font-weight:600}
+.ok{color:light-dark(#156b39,#6fd49a);font-weight:600}
+.sf{background:#d9a400}.tl li.fs b{color:light-dark(#8a6400,#ffd34d)}
+.fuel{margin-top:20px;border-top:2px solid var(--line);padding-top:14px}
+.fchk{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.fchk>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.fchk b{font-family:"Barlow Condensed";font-size:22px;display:block;line-height:1.1}
+.gg{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.gg i{display:block;height:100%;background:var(--g)}.gg i.lo{background:#c0392b}
+.fig{position:relative;height:200px;margin-top:6px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:20px;display:grid;gap:10px;justify-items:start}
+</style>
+<section class="view band" id="v-plan"><div class="wrap plan">
+  <div>
+    <div class="pick">
+      <label>Trail<select id="pt"></select></label>
+      <div class="row"><label>Date<input type="date" id="pdate"></label><label>Leave home<input type="time" id="pdep" value="06:30"></label></div>
+    </div>
+    <div id="pout"></div>
+  </div>
+  <aside>
+    <h2 class="sideh">Trip settings</h2>
+    <details class="acc" id="accT"><summary><b>Timing</b><span class="sum" id="sumT"></span></summary><div class="accb">
+      <div class="row">
+        <label>Avg highway speed (mph)<input type="number" id="pspd" value="45" min="20" max="75"></label>
+        <label>Trail time override (hr)<input type="number" id="pover" step="0.25" min="0" placeholder="auto"></label>
+      </div>
+      <div class="row">
+        <label>Air down / up (min each)<input type="number" id="pair" value="20" min="0"></label>
+        <label>Stops and lunch (min)<input type="number" id="plun" value="45" min="0"></label>
+      </div>
+      <p class="mut small" style="margin:0">Drive estimates use straight-line distance from your ZIP times 1.35 for road winding, at your average speed. Mountain routes often run longer. Trail speeds assumed: easy 10 mph, moderate 6, difficult 3.5, severe 1.5. These are planning estimates, not routing; use the Google Maps button for an exact drive.</p>
+    </div></details>
+    <details class="acc" id="accV"><summary><b>Vehicle</b><span class="sum" id="sumV"></span></summary><div class="accb">
+      <div class="row" style="align-items:end"><label>My vehicles<select id="vsel"></select></label><div style="display:flex;gap:8px;flex:0 1 auto"><button type="button" class="btn" id="vadd">Add</button><button type="button" class="btn" id="vdel">Delete</button></div></div>
+      <label>Name<input id="vn" placeholder="Year, make, model, engine"></label>
+      <div class="row"><label>Highway MPG<input type="number" id="vhwy" min="1" step="0.5"></label><label>Trail MPG<input type="number" id="vtrl" min="0.5" step="0.5"></label></div>
+      <div class="row"><label>Tank (gal)<input type="number" id="vtank" min="1" step="0.5"></label><label>Highway range (mi)<input type="number" id="vrng" min="10" step="5"></label></div>
+      <p class="mut small" style="margin:0">Enter highway MPG, then either tank size or range; the other fills in. Trail MPG is what you actually get off-road (low range, idling and crawling burn far more). Your trip computer or a fill-up log is the best source.</p>
+    </div></details>
+    <details class="acc" id="accF"><summary><b>Fuel and gas</b><span class="sum" id="sumF"></span></summary><div class="accb">
+      <div class="row"><label>Leave home with (% tank)<input type="number" id="fstart" min="0" max="100" step="5"></label><label>Keep in reserve (% tank)<input type="number" id="fres" min="0" max="60" step="5"></label></div>
+      <div class="row"><label>Extra fuel in cans (gal)<input type="number" id="fcan" min="0" step="1"></label><label>Each fuel stop (min)<input type="number" id="fmin" min="0" step="5"></label></div>
+      <div class="row"><label>Last gas before trailhead (mi)<input type="number" id="flast" min="0" step="1"></label><label>First gas after trail exit (mi)<input type="number" id="fexit" min="0" step="1"></label></div>
+      <div class="acts"><a class="btn" id="gasIn" target="_blank" rel="noopener">Find gas near trailhead</a><a class="btn" id="gasOut" target="_blank" rel="noopener">Find gas near trail exit</a></div>
+      <p class="mut small" style="margin:0">The app doesn't know where stations are. Check the map with these buttons and enter the real distances; they're saved per trail.</p>
+    </div></details>
+  </aside>
+</div></section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.box h3{font-size:24px;margin-bottom:6px}
+.box ul{margin:6px 0;padding-left:20px}
+.links{display:grid;gap:4px;margin-top:8px}.links a{font-weight:600;min-height:40px;display:flex;align-items:center}
+</style>
+<section class="view band" id="v-fire"><div class="wrap">
+  <h2 style="font-size:34px;margin-bottom:10px">Campfire and burn restrictions</h2>
+  <p class="note">This app can't pull live restriction orders, so nothing here says "fires allowed." Restrictions are set separately by counties and by federal land agencies (Forest Service, BLM, Park Service), and they change quickly. Check both for where you'll camp.</p>
+  <div class="row" style="margin:14px 0;max-width:620px">
+    <label style="display:grid;gap:4px;font-weight:600">State<select id="ffs"></select></label>
+    <label style="display:grid;gap:4px;font-weight:600">Trail (optional)<select id="fft"><option value="">None</option></select></label>
+  </div>
+  <div class="grid2">
+    <div class="box"><h3>Check current orders</h3><div class="links" id="flinks"></div></div>
+    <div class="box"><h3>What the stages usually mean</h3>
+      <ul>
+        <li><b>Stage 1:</b> campfires usually allowed only in agency-built fire rings or grates at developed sites. Smoking often limited to vehicles or cleared areas.</li>
+        <li><b>Stage 2:</b> usually no campfires anywhere, including developed sites. Restrictions on chainsaws and welding are common.</li>
+        <li><b>Stoves:</b> pressurized gas or liquid-fuel stoves with an on/off valve are usually allowed under both stages.</li>
+        <li><b>Fire ban or closure:</b> some counties and forests ban all open fire or close areas entirely.</li>
+      </ul>
+      <p class="mut small">"Usually" is the typical pattern; the wording of each order is what applies.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.sos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.call{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.call b{font-size:18px}
+.n911{background:#c0392b;color:#fff;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.n911 .big{color:#fff}
+.form{display:grid;gap:12px}
+textarea{width:100%;min-height:180px;border-radius:8px;border:1px solid var(--line);padding:10px;font:15px/1.5 Barlow,sans-serif;background:var(--bg);color:var(--ink)}
+</style>
+<section class="view band" id="v-sos"><div class="wrap">
+  <h2 style="font-size:34px;margin-bottom:12px">Emergency</h2>
+  <div class="n911"><div><div class="big">911</div><div>Life-threatening emergency. Texting 911 works in many areas when calling doesn't.</div></div><a class="btn" href="tel:911" style="background:#fff;color:#c0392b;border:0">Call 911</a></div>
+  <div class="box" style="margin-top:14px"><h3>Trip plan to leave with someone</h3>
+    <div class="row" style="margin-bottom:10px"><select id="tpt" aria-label="Trail for trip plan"></select><button class="btn pri" id="tpcopy">Copy trip plan</button></div>
+    <textarea id="tptext" aria-label="Trip plan text"></textarea>
+    <p class="mut small" id="tpmsg">Send this to a contact before you leave. It includes the trailhead coordinates, your vehicle and when to call for help.</p>
+  </div>
+  <div class="sos" style="margin-top:14px">
+    <div class="box"><h3>My contacts</h3>
+      <div id="clist"></div>
+      <form id="cform" class="form" style="margin-top:12px">
+        <div class="row"><input id="cn" placeholder="Name" required><input id="cr" placeholder="Relationship / role"></div>
+        <div class="row"><input id="cp" placeholder="Phone" inputmode="tel" required><button class="btn pri">Add contact</button></div>
+      </form>
+      <p class="mut small">Add your spotter, a family member who knows your plans, your tow or recovery service, and your insurer's roadside line.</p>
+    </div>
+    <div class="box"><h3>Vehicle (for search and rescue)</h3>
+      <div class="form">
+        <div class="row"><input id="vm" placeholder="Year, make, model"><input id="vc" placeholder="Color"></div>
+        <div class="row"><input id="vp" placeholder="Plate and state"><input id="vx" placeholder="Satellite messenger / radio"></div>
+      </div>
+      <h3 style="margin-top:16px">Stuck or broken down</h3>
+      <ul class="small">
+        <li>Stay with the vehicle. It's easier to find than a person on foot.</li>
+        <li>Note your coordinates from the trail card or your phone's compass app.</li>
+        <li>If you have no signal, try a text; it can get through when a call can't. Use a satellite SOS if you have one.</li>
+        <li>For non-emergency recovery, call the county sheriff's non-emergency line for local tow options.</li>
+      </ul>
+      <p class="small"><b>Colorado:</b> a CORSAR card (from the state Search and Rescue Fund) helps reimburse county SAR teams. Rescues in Colorado are not billed to you either way, so never delay calling.</p>
+    </div>
+  </div>
+</div></section>
+<style>
+.lgsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,130px),1fr));gap:8px;margin:12px 0 16px}
+.lgsum>div{background:var(--sign);color:var(--signink);border-radius:12px;padding:12px 14px}
+.lgsum b{display:block;font:700 clamp(30px,6vw,42px)/1 "Barlow Condensed",sans-serif}
+.lgsum span{font-size:14px;opacity:.85}
+.lent{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;display:grid;gap:8px;margin-bottom:10px}
+.lent h3{font-size:24px;display:flex;gap:8px;align-items:center}
+.phs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.phs button{flex:none;padding:0;border:0;border-radius:8px;overflow:hidden;width:96px;height:96px;cursor:pointer;background:var(--line)}
+.phs img{width:100%;height:100%;object-fit:cover;display:block}
+.trk{width:100%;height:130px;background:light-dark(#e9e3d6,#1d1915);border-radius:8px;display:block}
+.stars{display:flex;gap:4px}
+.stars button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mut);font-size:22px;cursor:pointer}
+.stars button[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.done{background:#ff6a1322;color:light-dark(#9a3a00,#ffad7a)}
+#actBar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:29;background:var(--acc);color:#1b0d03;display:flex;align-items:center;gap:8px;padding:8px max(4vw,12px)}
+#actBar[hidden]{display:none}
+#actBar>div{flex:1;display:grid;line-height:1.2}
+#actBar b{font:700 19px "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#actBar span{font:600 15px Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#actBar .btn{min-height:42px;border-color:#1b0d03;background:transparent;color:#1b0d03}
+#actBar .btn.fin{background:#1b0d03;color:#fff}
+body.act{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+@media(min-width:900px){#actBar{bottom:0}body.act{padding-bottom:64px}}
+#phDlg{max-width:min(96vw,1100px);background:#000}
+#phDlg img{display:block;max-width:100%;max-height:85vh;margin:auto}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px}
+.thumbs div{position:relative;width:80px;height:80px;border-radius:8px;overflow:hidden;background:var(--line)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer}
+textarea.sm{min-height:90px}
+</style>
+<section class="view band" id="v-log"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <h2 style="font-size:34px">Logbook</h2>
+    <button class="btn pri" id="lgAdd">Log a past trip</button>
+  </div>
+  <div class="lgsum" id="lgSum"></div>
+  <div id="lgList"></div>
+  <div class="box" style="margin-top:6px"><h3>Back up or move to a new phone</h3>
+    <p class="small mut" style="margin:4px 0 10px">Everything (settings, logbook, photos) lives on this phone only. Back up now and then, and use Restore to bring it to another phone.</p>
+    <div class="acts"><button class="btn" id="bkOut">Back up</button><label class="btn" style="cursor:pointer">Restore<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
+    <div class="small" id="bkMsg" aria-live="polite" style="margin-top:6px"></div></div>
+  <p class="mut small">Tap <b>Start trail</b> on a trail: your GPS route records while the app is open on screen, and the screen stays awake. When you finish, the trip, route and photos land here. A GPX file from another device can still be attached to any entry.</p>
+</div></section>
+</main>
+<dialog id="logDlg" class="sheet"><form class="dlg" id="logForm">
+  <h2 id="lgTitle">Log trip</h2>
+  <label>Trail<select id="lgTrail"></select></label>
+  <div class="row"><label>Date<input type="date" id="lgDate" required></label><label>Start<input type="time" id="lgStart"></label><label>Finish<input type="time" id="lgEnd"></label></div>
+  <div class="row"><label>Conditions<select id="lgCond"><option value="">Not noted</option><option>Dry</option><option>Dusty</option><option>Muddy</option><option>Wet / creek high</option><option>Snow or ice</option><option>Washout or damage</option></select></label></div>
+  <div><div style="font-weight:600;font-size:15px;margin-bottom:4px">How was it?</div><div class="stars" id="lgRate"></div></div>
+  <label>Notes<textarea id="lgNotes" class="sm" placeholder="Who you rode with, lines you took, what broke…"></textarea></label>
+  <label>Photos<input type="file" id="lgPhotos" accept="image/*" multiple></label>
+  <div class="thumbs" id="lgThumbs"></div>
+  <label>Route (GPX file, optional)<input type="file" id="lgGpx" accept=".gpx,application/gpx+xml,application/xml,text/xml"></label>
+  <div class="small mut" id="lgGpxInfo"></div>
+  <div class="small" id="lgMsg" aria-live="polite"></div>
+  <div class="row"><button type="button" class="btn" id="lgCancel">Cancel</button><button class="btn pri" id="lgSave">Save to logbook</button></div>
+</form></dialog>
+<dialog id="layDlg" class="sheet"><div class="dlg">
+  <h2>Map layers</h2>
+  <div class="chips" id="layPick" style="flex-wrap:wrap"><button class="chip" data-l="vec">Map</button><button class="chip" data-l="topo">Topo</button><button class="chip" data-l="sat">Satellite</button></div>
+  <label class="chk"><input type="checkbox" id="layOsm"> Trail lines (OpenStreetMap)</label>
+  <div class="small" style="display:flex;flex-wrap:wrap;gap:4px 14px"><span><i class="sw" style="background:#ff8c1a"></i>Dirt track</span><span><i class="sw" style="background:#e0322a"></i>4x4 / rough</span><span><i class="sw" style="background:#f2c230"></i>Unpaved road</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#b05cd6 0 6px,transparent 6px 10px)"></i>ATV / moto</span></div>
+  <p class="small mut" style="margin:0">Topo and Satellite come from USGS The National Map. Trail lines are community data from OpenStreetMap and can include closed or private routes; the Forest Service MVUM is the legal word on what's open.</p>
+  <h3 style="font-size:24px;margin-top:6px">Offline maps</h3>
+  <p class="small" style="margin:0">Move the map to the area you want first (or tap <b>Save offline</b> on a trail). Best on Wi-Fi. Saved areas refresh on their own when you have signal, and any map you look at online is saved too.</p>
+  <div class="row"><label class="chk"><input type="checkbox" id="off_topo" checked> Topo</label><label class="chk"><input type="checkbox" id="off_sat" checked> Satellite</label></div>
+  <label>Detail<select id="offZ"><option value="14">Good (smaller download)</option><option value="15" selected>Better</option><option value="16">Best (biggest)</option></select></label>
+  <p class="small" id="offEst" style="margin:0"></p>
+  <div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden"><i id="offBar" style="display:block;height:100%;width:0;background:var(--acc)"></i></div>
+  <div class="small" id="offMsg" aria-live="polite"></div>
+  <div class="row"><button class="btn pri" id="offGo">Download this area</button><button class="btn" id="offCan" hidden>Stop</button></div>
+  <div class="small"><b>Saved areas</b><ul id="offList" style="margin:4px 0;padding-left:18px"></ul><span class="mut" id="offUse"></span></div>
+  <label class="chk"><input type="checkbox" id="offAuto" checked> Refresh saved areas automatically whenever there's signal (about once a day; uses data)</label>
+  <div class="row"><button class="btn" id="offDel">Delete offline maps</button><button class="btn pri" id="layX">Done</button></div>
+</div></dialog>
+<dialog id="phDlg"><img id="phImg" alt="Trip photo"><div class="row" style="padding:8px"><button class="btn" id="phClose">Close</button></div></dialog>
+<div id="actBar" hidden><div><b id="abName"></b><span id="abTime"></span></div><button class="btn" id="abCan">Cancel</button><button class="btn fin" id="abFin">Finish</button></div>
+
+
+<script>
+{
+// [name, state, county, manager, rating 1-4, length mi (null=network), type T thru / O out-and-back / L loop / P park, lat, lon, endLat, endLon, typical season "m/d-m/d" or "", note]
+const T=[
+["Black Bear Pass","CO","San Juan / San Miguel","Uncompahgre NF; San Miguel County",3,10,"T",37.899,-107.711,37.936,-107.812,"7/1-10/1","One-way downhill into Telluride. Steep exposed switchbacks; experienced drivers, low range."],
+["Imogene Pass","CO","Ouray / San Miguel","Uncompahgre NF",3,17,"T",38.017,-107.669,37.936,-107.812,"7/1-9/30","13,114 ft, above timberline. Be off the summit before afternoon storms."],
+["Engineer Pass (Alpine Loop)","CO","Ouray / Hinsdale","BLM Gunnison; Uncompahgre NF",2,30,"T",37.985,-107.654,38.030,-107.315,"6/1-10/15","Ouray side is rockier; Lake City side easier."],
+["Cinnamon Pass (Alpine Loop)","CO","Hinsdale / San Juan","BLM Gunnison",2,25,"T",38.000,-107.330,37.812,-107.664,"6/1-10/15","Pairs with Engineer Pass as a loop via Animas Forks."],
+["Ophir Pass","CO","San Juan / San Miguel","Uncompahgre & San Juan NF",2,9,"T",37.855,-107.712,37.857,-107.833,"6/15-10/15","Shelf road on the west side."],
+["Corkscrew Gulch","CO","Ouray / San Juan","Uncompahgre NF",2,7,"T",37.906,-107.711,37.920,-107.650,"6/15-10/1","Tight switchbacks; red-mountain views."],
+["Poughkeepsie Gulch","CO","Ouray / San Juan","BLM / Uncompahgre NF",4,5,"O",37.950,-107.646,null,null,"7/1-9/30","Ledges and boulders; lockers and armor strongly advised."],
+["Yankee Boy Basin","CO","Ouray","Uncompahgre NF",1,9,"O",38.006,-107.668,null,null,"6/1-10/15","Wildflowers in July. Upper section rougher."],
+["Mosquito Pass","CO","Park / Lake","Pike NF / BLM",3,15,"T",39.285,-106.103,39.250,-106.292,"7/1-9/30","13,185 ft. Snow drifts often linger near the top."],
+["Holy Cross City","CO","Eagle","White River NF",4,4,"O",39.415,-106.440,null,null,"7/1-9/30","Notoriously hard; French Creek obstacles. Wilderness edge."],
+["Kingston Peak","CO","Gilpin / Clear Creek","Arapaho NF",3,12,"O",39.860,-105.598,null,null,"7/1-10/1","Close to Denver; rocky climbs above treeline."],
+["Bill Moore Lake","CO","Clear Creek","Arapaho NF",3,6,"O",39.790,-105.680,null,null,"6/15-10/15","Close to Denver; rocky with mud holes."],
+["Red Cone","CO","Park","Pike NF",4,7,"T",39.475,-105.800,39.524,-105.860,"7/1-9/30","One-way, downhill only. Very steep loose descent."],
+["Hagerman Pass","CO","Lake / Pitkin","San Isabel & White River NF",2,15,"T",39.263,-106.425,39.360,-106.700,"6/15-10/15","Mostly easy; rougher near the pass."],
+["Taylor Pass","CO","Pitkin / Gunnison","White River & Gunnison NF",3,9,"T",39.034,-106.755,38.850,-106.600,"7/1-9/30","Creek bed start; steep loose climb."],
+["Lincoln Creek Road","CO","Pitkin","White River NF",2,11,"O",39.120,-106.700,null,null,"6/1-10/31","Grizzly Reservoir and Ruby townsite. Access via Independence Pass (closed in winter)."],
+["Medano Pass","CO","Huerfano / Saguache","Great Sand Dunes NP & Preserve; San Isabel NF",2,22,"T",37.870,-105.330,37.735,-105.510,"","Deep sand and creek crossings; air down. Check NPS road status."],
+["Rampart Range Road","CO","Douglas / Teller / El Paso","Pike NF",1,60,"T",39.163,-104.969,38.860,-104.910,"","Gravel road with OHV trails off it. Seasonal gate closures; check Pike NF."],
+["Chinaman Gulch","CO","Chaffee","BLM Royal Gorge FO",4,4,"O",38.800,-106.110,null,null,"","Big rock obstacles; lower elevation, often drivable longer than high passes."],
+["Bangs Canyon / Rattlesnake","CO","Mesa","BLM Grand Junction FO",3,8,"O",39.030,-108.570,null,null,"","Slickrock and ledges. Avoid when wet."],
+["Schofield Pass","CO","Gunnison","Gunnison & White River NF",4,10,"T",39.070,-107.190,38.869,-106.988,"7/15-9/30","Devil's Punchbowl has had fatal accidents. Scout first."],
+["Crystal Mill (CR 3)","CO","Gunnison","White River NF",2,6,"O",39.071,-107.188,null,null,"6/1-10/31","Narrow shelf road to the historic mill."],
+["Lead King Basin","CO","Gunnison","White River NF",3,13,"L",39.071,-107.188,null,null,"6/15-10/15","Loop from Marble; steep rock steps."],
+["Tincup Pass","CO","Chaffee / Gunnison","San Isabel & Gunnison NF",2,12,"T",38.715,-106.340,38.754,-106.478,"7/1-9/30","From St. Elmo; rocky near the top."],
+["Hancock Pass","CO","Chaffee","San Isabel NF",2,9,"O",38.677,-106.356,null,null,"7/1-9/30","Alpine Tunnel side trip from St. Elmo."],
+["Mount Antero Road","CO","Chaffee","San Isabel NF",3,9,"O",38.670,-106.250,null,null,"7/1-9/30","Climbs past 13,000 ft; tight shelf switchbacks."],
+["Saxon Mountain","CO","Clear Creek","Arapaho NF / county",2,8,"O",39.712,-105.699,null,null,"","Shelf switchbacks above Georgetown."],
+["Georgia Pass","CO","Summit / Park","White River & Pike NF",2,12,"T",39.525,-105.990,39.383,-105.800,"6/15-10/31","Summit side rougher; south side gravel."],
+["Boreas Pass","CO","Summit / Park","White River & Pike NF",1,21,"T",39.467,-106.035,39.310,-105.885,"6/1-11/1","Old rail grade; 2WD gravel in summer. Groomed for skiing in winter."],
+["Old Fall River Road","CO","Larimer","Rocky Mountain NP",1,9,"T",40.403,-105.630,40.441,-105.754,"7/4-10/5","One-way uphill, park entry or timed permit rules apply."],
+["Last Dollar Road","CO","San Miguel / Ouray","Uncompahgre NF / county",1,21,"T",38.150,-107.756,37.980,-107.880,"6/1-10/31","Scenic; muddy when wet."],
+["Phantom Canyon Road","CO","Fremont / Teller","BLM / county",1,30,"T",38.430,-105.080,38.710,-105.140,"","Gold Belt Byway; narrow, 2WD gravel."],
+["Weston Pass","CO","Lake / Park","Pike & San Isabel NF",1,16,"T",39.110,-105.960,39.150,-106.200,"6/15-10/31","Easy gravel with a rougher west side."],
+["Denali Highway","AK","","BLM Glennallen FO",1,135,"T",63.040,-145.500,63.392,-148.950,"5/15-10/1","Mostly gravel; not maintained in winter. Multi-day trip."],
+["Broken Arrow","AZ","Coconino","Coconino NF",3,3,"O",34.848,-111.751,null,null,"","Sedona slickrock; busy with tour jeeps. Red Rock Pass rules apply."],
+["Backway to Crown King","AZ","Yavapai / Maricopa","Prescott & Tonto NF",3,28,"T",33.930,-112.260,34.207,-112.339,"","Long rocky climb; hot in summer."],
+["Rubicon Trail","CA","El Dorado / Placer","Eldorado & Tahoe NF; El Dorado County",4,22,"T",38.990,-120.320,39.070,-120.130,"","Plan 2 days for most groups. Wet-weather and snow restrictions apply."],
+["Mojave Road","CA","San Bernardino","Mojave National Preserve / BLM",2,138,"T",35.020,-114.630,34.830,-116.690,"","Multi-day desert route; avoid summer heat."],
+["Johnson Valley OHV Area","CA","San Bernardino","BLM Barstow FO",4,null,"P",34.400,-116.600,null,null,"","Open area from easy washes to King of the Hammers rock trails."],
+["Ocala NF OHV Trails","FL","Marion","Ocala NF",2,null,"P",29.180,-81.750,null,null,"","Sandy trails; OHV permit/sticker rules apply."],
+["Houston Valley OHV","GA","Walker","Chattahoochee NF",2,null,"P",34.650,-85.200,null,null,"","Check vehicle-width limits and seasonal schedule."],
+["Magruder Corridor","ID","Idaho / Ravalli (MT)","Nez Perce-Clearwater & Bitterroot NF",1,101,"T",45.830,-115.430,46.000,-114.180,"7/1-10/15","Remote single-lane road; no services. Multi-day."],
+["St. Anthony Sand Dunes","ID","Fremont","BLM Idaho Falls",3,null,"P",44.030,-111.700,null,null,"","Sand; flag and whip rules. Seasonal wildlife closures."],
+["Badlands Off Road Park","IN","Fountain","Private park (fee)",3,null,"P",40.290,-87.250,null,null,"","All skill levels; check event closures."],
+["Gypsum City OHV Park","IA","Webster","Webster County Conservation",2,null,"P",42.470,-94.200,null,null,"","County park; registration rules apply."],
+["Black Mountain Off-Road","KY","Harlan","Harlan County",3,null,"P",36.900,-83.050,null,null,"","Large trail system; permit required."],
+["Silver Lake Dunes ORV","MI","Oceana","Silver Lake State Park",2,null,"P",43.670,-86.520,null,null,"4/1-10/31","Sand dunes; flag and permit required."],
+["Iron Range OHV Area","MN","St. Louis","MN DNR",3,null,"P",47.490,-92.450,null,null,"","Mine-land trails, rock and hill climbs."],
+["Logandale Trails","NV","Clark","BLM Las Vegas FO",2,null,"P",36.620,-114.480,null,null,"","Red sandstone washes; hot in summer."],
+["Uwharrie NF OHV Trails","NC","Montgomery","Uwharrie NF",3,null,"P",35.400,-80.020,null,null,"","Rocky, rutted; seasonal closures. Check Uwharrie NF."],
+["Little Sahara State Park","OK","Woods","Oklahoma State Parks",2,null,"P",36.530,-98.880,null,null,"","Sand dunes; whip flag required."],
+["Oregon Dunes NRA","OR","Coos / Douglas","Siuslaw NF",2,null,"P",43.700,-124.100,null,null,"","Sand; seasonal snowy plover closures."],
+["Rausch Creek Off-Road Park","PA","Schuylkill","Private park (fee)",3,null,"P",40.600,-76.380,null,null,"","All levels; check open days."],
+["Anthracite Outdoor Adventure Area","PA","Northumberland","County-run (fee)",3,null,"P",40.780,-76.570,null,null,"","Large mine-land system; full-size trails marked."],
+["Carolina Adventure World","SC","Fairfield","Private park (fee)",2,null,"P",34.400,-81.100,null,null,"","All levels; check open days."],
+["Black Hills NF OHV Trails","SD","Pennington / Lawrence","Black Hills NF",2,null,"P",44.100,-103.600,null,null,"","OHV permit required for most."],
+["Windrock Park","TN","Anderson","Private park (fee)",3,null,"P",36.050,-84.350,null,null,"","Huge system, all levels."],
+["Old Ore Road","TX","Brewster","Big Bend NP",2,26,"T",29.400,-103.040,29.180,-102.990,"","High-clearance primitive road; very remote, heat."],
+["Hidden Falls Adventure Park","TX","Burnet","Private park (fee)",3,null,"P",30.550,-98.290,null,null,"","All levels."],
+["Hell's Revenge","UT","Grand","BLM Moab FO (Sand Flats)",3,7,"L",38.580,-109.530,null,null,"","Slickrock fins; Sand Flats fee."],
+["Fins N' Things","UT","Grand","BLM Moab FO (Sand Flats)",3,9,"L",38.580,-109.500,null,null,"","Steep slickrock; Sand Flats fee."],
+["Golden Spike","UT","Grand","BLM Moab FO",4,10,"T",38.530,-109.640,38.570,-109.600,"","Severe; plan a full day or more."],
+["White Rim Road","UT","San Juan / Wayne","Canyonlands NP",2,100,"L",38.440,-109.820,null,null,"","NPS day-use or camping permit required. Multi-day."],
+["Evans Creek ORV","WA","Pierce","Mt. Baker-Snoqualmie NF",3,null,"P",47.050,-121.950,null,null,"","Full-size 4x4 trails; seasonal. Check the forest."],
+["Hatfield-McCoy Trails","WV","Logan / Mingo / others","Hatfield-McCoy Regional Rec Authority",3,null,"P",37.680,-81.950,null,null,"","Mostly ATV/UTV; check which systems allow full-size."],
+["Killpecker Sand Dunes","WY","Sweetwater","BLM Rock Springs FO",2,null,"P",41.950,-109.100,null,null,"","Remote open sand; carry recovery gear."]
+];
+// highlights: o: = obstacle, v: = viewpoint / sight. Only well-documented named spots; trails without entries are left blank on purpose.
+const H={
+"Black Bear Pass":["v:Bridal Veil Falls","o:The Steps","o:Telluride switchbacks","v:Black Bear summit"],
+"Imogene Pass":["v:Upper Camp Bird Mine","v:Tomboy Mine ruins","v:Imogene summit 13,114 ft"],
+"Engineer Pass (Alpine Loop)":["v:Mineral Point","v:Engineer Pass summit","v:Animas Forks ghost town"],
+"Cinnamon Pass (Alpine Loop)":["v:American Basin wildflowers","v:Animas Forks ghost town"],
+"Ophir Pass":["o:Ophir Pass shelf road","v:Ophir Pass summit"],
+"Corkscrew Gulch":["o:Corkscrew switchbacks","v:Red Mountains view"],
+"Poughkeepsie Gulch":["o:Poughkeepsie Gulch waterfall","v:Lake Como"],
+"Yankee Boy Basin":["v:Twin Falls","v:Mount Sneffels","v:Camp Bird Mine"],
+"Mosquito Pass":["v:Father Dyer memorial","v:Mosquito Pass summit"],
+"Holy Cross City":["o:Cleveland Rock","v:Holy Cross City ghost town"],
+"Red Cone":["o:Red Cone descent","v:Webster Pass"],
+"Hagerman Pass":["v:Carlton Tunnel portal","v:Hagerman Pass summit"],
+"Taylor Pass":["o:Taylor Pass creek bed","v:Taylor Lake"],
+"Lincoln Creek Road":["v:Grizzly Reservoir","v:Ruby ghost town"],
+"Medano Pass":["o:Medano Creek crossings","v:Great Sand Dunes"],
+"Schofield Pass":["o:Devil's Punchbowl","v:Crystal River gorge"],
+"Crystal Mill (CR 3)":["v:Crystal Mill","o:Crystal shelf road"],
+"Lead King Basin":["v:Lead King Basin wildflowers"],
+"Tincup Pass":["v:St. Elmo ghost town","v:Mirror Lake"],
+"Hancock Pass":["v:Alpine Tunnel","v:Hancock townsite"],
+"Mount Antero Road":["o:Mount Antero switchbacks"],
+"Saxon Mountain":["o:Saxon Mountain switchbacks","v:Georgetown view"],
+"Georgia Pass":["v:Georgia Pass Continental Divide"],
+"Boreas Pass":["v:Baker's Tank","v:Boreas Pass section house"],
+"Old Fall River Road":["v:Chasm Falls","v:Alpine Visitor Center"],
+"Last Dollar Road":["v:Sneffels Range view"],
+"Phantom Canyon Road":["v:Phantom Canyon tunnels","v:Phantom Canyon bridges"],
+"Denali Highway":["v:Maclaren Summit","v:Susitna River"],
+"Broken Arrow":["o:Devil's Staircase","v:Submarine Rock","v:Chicken Point"],
+"Backway to Crown King":["v:Crown King"],
+"Rubicon Trail":["o:Little Sluice","o:Big Sluice","o:Cadillac Hill","v:Buck Island Lake","v:Rubicon Springs"],
+"Mojave Road":["v:Soda Lake","v:Mojave Road mailbox","v:Marl Springs"],
+"Johnson Valley OHV Area":["o:Chocolate Thunder","o:Sledgehammer","o:Jackhammer"],
+"Silver Lake Dunes ORV":["v:Lake Michigan dunes"],
+"Old Ore Road":["v:Ernst Tinaja"],
+"Hell's Revenge":["o:Hell's Gate","o:Mickey's Hot Tub","o:The Escalator","o:Tip-Over Challenge"],
+"Golden Spike":["o:Golden Crack","o:Double Whammy"],
+"White Rim Road":["o:Shafer switchbacks","v:Musselman Arch","o:Murphy Hogback","o:Hardscrabble Hill"]
+};
+const RN=["","Easy","Moderate","Difficult","Severe"],SPD=[0,10,6,3.5,1.5];
+const SN={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+const trails=T.map((a,i)=>({id:i,n:a[0],s:a[1],c:a[2],m:a[3],r:a[4],l:a[5],t:a[6],la:a[7],lo:a[8],ela:a[9],elo:a[10],se:a[11],note:a[12]}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const enc=encodeURIComponent;
+
+// ---------- state (same storage key and shape as before, so saved data carries over) ----------
+let S={home:null,contacts:[],veh:{},plan:{}};
+let zips=null,db=null,docRef=null;
+const LS="otp-v1";
+try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+function normS(){if(!Array.isArray(S.vehicles)||!S.vehicles.length)S.vehicles=[{id:"v"+Date.now().toString(36),n:"",tank:"",hwy:"",trl:""}];
+  if(!S.vehicles.some(v=>v.id===S.vsel))S.vsel=S.vehicles[0].id;
+  S.fuel=Object.assign({start:100,res:25,can:0,min:15},S.fuel||{});S.gas=S.gas&&typeof S.gas==="object"?S.gas:{}}
+normS();
+let saveT;
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(async()=>{if(!docRef)return;try{await docRef.set(JSON.parse(JSON.stringify(S)));$("saveState").textContent="Saved to your account"}catch(e){$("saveState").textContent="Saved on this device"}},600)}
+async function loadZips(){if(zips)return zips;const r=await fetch("zips.json");zips=await r.json();return zips}
+
+// ---------- geo ----------
+function hav(a,b,c,d){const R=3958.8,t=x=>x*Math.PI/180;const h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const roadMi=(a,b,c,d)=>hav(a,b,c,d)*1.35;
+function distFromHome(t){if(!S.home)return null;return roadMi(S.home.la,S.home.lo,t.la,t.lo)}
+function trailHrs(t){if(t.l==null)return null;const mi=t.t==="O"?t.l*2:t.l;return mi/SPD[t.r]}
+function fmtH(h){if(h==null)return "—";const m=Math.round(h*60);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" m"}
+function inSeason(t,d){if(!t.se)return null;const [a,b]=t.se.split("-").map(x=>x.split("/").map(Number));const v=(d.getMonth()+1)*100+d.getDate();return v>=a[0]*100+a[1]&&v<=b[0]*100+b[1]}
+function seasonTxt(t){if(!t.se)return "No fixed season listed — check land manager";const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];const [a,b]=t.se.split("-").map(x=>x.split("/").map(Number));return "Typically open "+M[a[0]-1]+" "+a[1]+" – "+M[b[0]-1]+" "+b[1]}
+function rIcon(r){const d=x=>`<rect x="${x}" y="3" width="10" height="10" transform="rotate(45 ${x+5} 8)" fill="var(--k)"/>`;
+  const g=r===1?`<circle cx="8" cy="8" r="7" fill="var(--g)"/>`:r===2?`<rect x="1.5" y="1.5" width="13" height="13" fill="var(--b)"/>`:r===3?d(3):d(0)+d(11);
+  return `<svg class="rt" viewBox="0 0 ${r===4?26:16} 16" width="${r===4?26:16}" height="16" aria-hidden="true">${g}</svg>`}
+const yt=q=>"https://www.youtube.com/results?search_query="+enc(q)+"&sp=CAM%253D";
+const img=q=>"https://www.google.com/search?tbm=isch&q="+enc(q);
+function hl(t){const L=H[t.n];if(!L)return "";
+  return `<div class="hl">${L.map(x=>{const o=x[0]==="o",nm=x.slice(2),q=nm+" "+t.n;
+    return `<span class="hc ${o?"ob":"vw"}"><span class="hk">${o?"Obstacle":"Sight"}</span><b>${esc(nm)}</b><a href="${img(q)}" target="_blank" rel="noopener" aria-label="Photos of ${esc(nm)}">Photos</a><a href="${yt(q)}" target="_blank" rel="noopener" aria-label="Videos of ${esc(nm)}">Video</a></span>`}).join("")}</div>`}
+function gmaps(t){const dest=t.la+","+t.lo;const o=S.home?(S.home.addr||S.home.zip):"";return "https://www.google.com/maps/dir/?api=1&destination="+enc(dest)+(o?"&origin="+enc(o):"")}
+
+// ---------- home ----------
+function homeLabel(){$("homeLbl").textContent=S.home?((S.home.city?S.home.city+", "+S.home.st:S.home.zip)):"Set home"}
+$("editHome").onclick=()=>{$("hAddr").value=S.home?.addr||"";$("hZip").value=S.home?.zip||"";$("hMsg").textContent="";$("homeDlg").showModal()};
+$("hCancel").onclick=()=>$("homeDlg").close();
+$("homeForm").addEventListener("submit",async e=>{e.preventDefault();const z=$("hZip").value.trim();$("hMsg").textContent="Looking up ZIP…";
+  try{const Z=await loadZips();const v=Z[z];if(!v){$("hMsg").textContent="ZIP not found. Check the 5 digits.";return}
+    S.home={addr:$("hAddr").value.trim(),zip:z,la:v[0],lo:v[1],city:v[2],st:v[3]};save();homeLabel();$("homeDlg").close();
+    $("ffs").value=S.home.st;renderAll()}catch(err){$("hMsg").textContent="Couldn't load ZIP data. Try again."}});
+
+// ---------- trails view ----------
+const st=[...new Set(trails.map(t=>t.s))].sort();
+$("fs").innerHTML+=st.map(s=>`<option value="${s}">${esc(SN[s])}</option>`).join("");
+const rSel=new Set();
+$("fr").innerHTML=[1,2,3,4].map(r=>`<button class="chip" aria-pressed="false" data-r="${r}">${rIcon(r)}${RN[r]}</button>`).join("");
+$("fr").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=+b.dataset.r;rSel.has(r)?rSel.delete(r):rSel.add(r);b.setAttribute("aria-pressed",rSel.has(r));renderList(true)};
+["fq","fs","fd","fl","fo","fo2"].forEach(id=>{const f=()=>renderList(true);$(id).addEventListener("input",f);$(id).addEventListener("change",f)});
+$("fOpen").onclick=()=>$("filtDlg").showModal();
+$("fShow").onclick=()=>$("filtDlg").close();
+$("filtDlg").addEventListener("click",e=>{if(e.target===$("filtDlg"))$("filtDlg").close()});
+$("fClear").onclick=()=>{$("fs").value="";$("fd").value=1500;$("fl").value="";$("fo").value="dist";$("fo2").checked=false;rSel.clear();
+  document.querySelectorAll("#fr [data-r]").forEach(b=>b.setAttribute("aria-pressed","false"));renderList(true)};
+const SORTS={dist:"Closest first",rate:"Easiest first",len:"Shortest first",name:"By name"};
+function filtered(){
+  const q=$("fq").value.trim().toLowerCase(),s=$("fs").value,dmax=+$("fd").value,lf=$("fl").value,now=new Date();
+  let L=trails.map(t=>({t,d:distFromHome(t)})).filter(({t,d})=>{
+    if(q&&!(t.n+" "+t.c+" "+t.m+" "+SN[t.s]).toLowerCase().includes(q))return false;
+    if(s&&t.s!==s)return false;if(rSel.size&&!rSel.has(t.r))return false;
+    if(dmax<1500&&d!=null&&d>dmax)return false;
+    if(lf==="net"&&t.l!=null)return false;
+    if(lf&&lf!=="net"){const [a,b]=lf.split("-").map(Number);if(t.l==null||t.l<a||t.l>=b)return false}
+    if($("fo2").checked&&inSeason(t,now)===false)return false;return true});
+  const o=$("fo").value;
+  L.sort((A,B)=>o==="dist"?((A.d??1e9)-(B.d??1e9)):o==="rate"?A.t.r-B.t.r:o==="len"?((A.t.l??999)-(B.t.l??999)):A.t.n.localeCompare(B.t.n));
+  return L}
+
+// ---------- Web Mercator helpers ----------
+const M=la=>Math.log(Math.tan(Math.PI/4+Math.max(-85,Math.min(85,la))*Math.PI/360))*180/Math.PI;
+const IM=m=>(2*Math.atan(Math.exp(m*Math.PI/180))-Math.PI/2)*180/Math.PI;
+
+// ---------- raster layers (USGS The National Map, public domain) ----------
+const LAY={vec:{n:"Map"},topo:{n:"Topo",u:"https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}",max:16,kb:22},
+  sat:{n:"Satellite",u:"https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}",max:16,kb:30}};
+const tileUrl=(l,z,x,y)=>LAY[l].u.replace("{z}",z).replace("{y}",y).replace("{x}",x);
+const TC=new Map();
+function getTile(l,z,x,y){const k=l+"/"+z+"/"+x+"/"+y;let t=TC.get(k);if(t){TC.delete(k);TC.set(k,t);return t}
+  t={img:new Image(),ok:0,bad:0};TC.set(k,t);if(TC.size>500){const f=TC.keys().next().value;TC.delete(f)}
+  t.img.crossOrigin="anonymous";t.img.onload=()=>{t.ok=1;queue()};
+  t.img.onerror=()=>{if(!t.retry){t.retry=1;t.img=new Image();t.img.onload=()=>{t.ok=1;queue()};t.img.onerror=()=>{t.bad=1};t.img.src=tileUrl(l,z,x,y)}else t.bad=1};
+  t.img.src=tileUrl(l,z,x,y);return t}
+function peekTile(l,z,x,y){const t=TC.get(l+"/"+z+"/"+x+"/"+y);return t&&t.ok?t:null}
+function drawTiles(x,l,W,H,dpr){const L=LAY[l],n0=P.s*dpr*360/256;let z=Math.max(3,Math.min(L.max,Math.round(Math.log2(n0))));
+  const n=2**z,ts=360/n*P.s,tx0=Math.floor((VB.c+180)/360*n),tx1=Math.floor((VB.d+180)/360*n),ty0=Math.max(0,Math.floor((180-VB.b)/360*n)),ty1=Math.min(n-1,Math.floor((180-VB.a)/360*n));
+  if((tx1-tx0+1)*(ty1-ty0+1)>160)return false;
+  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const xx=((tx%n)+n)%n,px=(tx*360/n-180-VB.c)*P.s,py=(VB.b-(180-ty*360/n))*P.s;
+    const t=getTile(l,z,xx,ty);if(t.ok){x.drawImage(t.img,px,py,ts+.5,ts+.5);continue}
+    for(let d=1;d<=5&&z-d>=0;d++){const pz=z-d,f=2**d,pt=peekTile(l,pz,Math.floor(xx/f),Math.floor(ty/f));if(pt){const sz=256/f;x.drawImage(pt.img,(xx%f)*sz,(ty%f)*sz,sz,sz,px,py,ts+.5,ts+.5);break}}}
+  return true}
+
+// ---------- trail lines (OpenStreetMap via Overpass) ----------
+const OSM=new Map(),OSMP=new Set(),CELL=.2;let osmT=0,osmBusy=false,osmQ=[];
+const OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+const cellKey=(i,j)=>i+"_"+j;
+function osmQuery(s,w,n,e){const b=`(${s},${w},${n},${e})`;
+  return `[out:json][timeout:40];(way["highway"="track"]${b};way["4wd_only"="yes"]${b};way["highway"~"^(unclassified|service|residential)$"]["surface"~"unpaved|gravel|dirt|ground|rock|compacted|fine_gravel|sand|earth|mud"]${b};way["highway"="path"]["motor_vehicle"~"yes|designated|permissive"]${b};way["highway"="path"]["atv"~"yes|designated"]${b};way["highway"="path"]["motorcycle"~"yes|designated"]${b};);out geom tags;`}
+function osmParse(j){return (j.elements||[]).filter(e=>e.geometry&&e.geometry.length>1).map(e=>{const t=e.tags||{};
+  const cls=t["4wd_only"]==="yes"||/grade[45]/.test(t.tracktype||"")?2:t.highway==="track"?0:t.highway==="path"?3:1;
+  const nm=t.name||(t.ref?(/^\d/.test(t.ref)?"FS "+t.ref:t.ref):"");
+  return [nm,cls,e.geometry.flatMap(g=>[+g.lon.toFixed(5),+g.lat.toFixed(5)])]})}
+function osmLoad(key,arr){OSM.set(key,arr.map(([n,c,a])=>{const f=new Float32Array(a.length);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<a.length;i+=2){const xx=a[i],yy=M(a[i+1]);f[i]=xx;f[i+1]=yy;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}return {n,c,f,bb:[x0,y0,x1,y1]}}))}
+async function osmFetchCell(i,j,force){const k=cellKey(i,j);if(OSMP.has(k)||(!force&&OSM.has(k)))return true;OSMP.add(k);
+  if(!force){try{const got=await idbDo("readonly",s=>s.get(k),"osm");if(got){osmLoad(k,got.d);if(!(navigator.onLine&&Date.now()-got.at>12096e5)){OSMP.delete(k);return true}}}catch(e){}}
+  if(!navigator.onLine){OSMP.delete(k);return false}
+  const s=i*CELL,w=j*CELL;
+  for(const ep of OVP){try{const r=await fetch(ep,{method:"POST",body:"data="+encodeURIComponent(osmQuery(s.toFixed(3),w.toFixed(3),(s+CELL).toFixed(3),(w+CELL).toFixed(3))),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
+    if(!r.ok)continue;const d=osmParse(await r.json());osmLoad(k,d);try{await idbDo("readwrite",st=>st.put({d,at:Date.now()},k),"osm")}catch(e){}OSMP.delete(k);return true}catch(e){}}
+  OSMP.delete(k);return false}
+function osmCells(a,b,c,d){const L=[];for(let i=Math.floor(IM(a)/CELL);i<=Math.floor(IM(b)/CELL);i++)for(let j=Math.floor(c/CELL);j<=Math.floor(d/CELL);j++)L.push([i,j]);return L}
+function osmEnsure(){clearTimeout(osmT);osmT=setTimeout(async()=>{if(S.osm===false||!VB||IM(VB.b)-IM(VB.a)>.7)return;
+  const L=osmCells(VB.a,VB.b,VB.c,VB.d).filter(([i,j])=>!OSM.has(cellKey(i,j))&&!OSMP.has(cellKey(i,j)));if(!L.length||L.length>16)return;
+  osmStatus("Loading trail lines…");let any=false;for(const [i,j] of L){if(await osmFetchCell(i,j))any=true}osmStatus("");if(any)queue()},500)}
+function osmStatus(t){if(t){$("mnote").textContent=t;$("mnote").hidden=false}else setNote()}
+const OCOL=["#ff8c1a","#f2c230","#e0322a","#b05cd6"];
+function drawOsm(x,X,Ym,span){if(S.osm===false)return;const vx0=VB.c,vx1=VB.d,vy0=VB.a,vy1=VB.b;const items=[];
+  for(const arr of OSM.values())for(const it of arr){const b=it.bb;if(b[2]>=vx0&&b[0]<=vx1&&b[3]>=vy0&&b[1]<=vy1)items.push(it)}
+  if(!items.length)return;const wd=span<.05?4:span<.2?3:2;
+  const path=f=>{for(let i=0;i<f.length;i+=2){const sx=X(f[i]),sy=Ym(f[i+1]);i?x.lineTo(sx,sy):x.moveTo(sx,sy)}};
+  x.lineJoin="round";x.lineCap="round";x.setLineDash([]);x.strokeStyle="rgba(20,12,6,.75)";x.lineWidth=wd+2.5;x.beginPath();items.forEach(it=>path(it.f));x.stroke();
+  for(let c=0;c<4;c++){x.strokeStyle=OCOL[c];x.lineWidth=wd;x.setLineDash(c===3?[6,5]:[]);x.beginPath();items.forEach(it=>{if(it.c===c)path(it.f)});x.stroke()}x.setLineDash([]);
+  return items}
+function osmLabels(x,X,Ym,items,free,C){if(!items)return;x.font="600 12px Barlow,sans-serif";x.textAlign="center";
+  const seen=new Set();for(const it of items){if(!it.n||seen.has(it.n))continue;const f=it.f,m=(f.length/4|0)*2,px=X(f[m]),py=Ym(f[m+1]),w=x.measureText(it.n).width;
+    if(px<0||px>P.W||py<0||py>P.H||!free(px-w/2-2,py-8,px+w/2+2,py+8))continue;seen.add(it.n);
+    x.lineWidth=3.5;x.strokeStyle=C.ha;x.strokeText(it.n,px,py);x.fillStyle=C.tx;x.fillText(it.n,px,py)}x.textAlign="left"}
+
+// ---------- layer + offline dialog ----------
+function setNote(){const l=S.layer||"vec";$("mnote").hidden=false;
+  $("mnote").textContent=(l==="vec"?"Natural Earth":"USGS The National Map")+(S.osm!==false&&OSM.size?" · Trails © OpenStreetMap":"")+(GEO.pos?" · GPS ±"+Math.round(GEO.pos.acc)+" m":"")}
+function layUI(){document.querySelectorAll("#layPick [data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(S.layer||"vec")));$("layOsm").checked=S.osm!==false;$("offAuto").checked=S.autoRef!==false;offUI()}
+$("zlay").onclick=()=>{layUI();$("layDlg").showModal()};
+$("layX").onclick=()=>$("layDlg").close();
+$("layDlg").addEventListener("click",e=>{if(e.target===$("layDlg"))$("layDlg").close()});
+$("layPick").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;S.layer=b.dataset.l;save();layUI();drawMap();setNote()};
+$("layOsm").onchange=()=>{S.osm=$("layOsm").checked;save();drawMap();setNote()};
+function tilesFor(a,b,c,d,z0,z1){const L=[];for(let z=z0;z<=z1;z++){const n=2**z,x0=Math.floor((c+180)/360*n),x1=Math.floor((d+180)/360*n),y0=Math.floor((180-b)/360*n),y1=Math.floor((180-a)/360*n);
+  for(let y=y0;y<=y1;y++)for(let xx=x0;xx<=x1;xx++)L.push([z,xx,y])}return L}
+function offPlan(){const zmax=+$("offZ").value,ls=["topo","sat"].filter(l=>$("off_"+l).checked),z0=Math.max(8,zmax-6);
+  const T=tilesFor(VB.a,VB.b,VB.c,VB.d,z0,zmax);return {ls,T,n:T.length*ls.length,mb:T.length*ls.reduce((s,l)=>s+LAY[l].kb,0)/1024}}
+function offUI(){if(!VB)return;const p=offPlan();const latS=IM(VB.b)-IM(VB.a),km=Math.round(latS*111);
+  $("offEst").textContent=`This map view (about ${km} km tall): ${p.n.toLocaleString()} map tiles, roughly ${Math.max(1,Math.round(p.mb))} MB${S.osm!==false?", plus trail lines":""}.`;
+  $("offGo").disabled=!p.ls.length||p.n>12000;if(p.n>12000)$("offEst").textContent+=" That's too big: zoom in or pick less detail.";
+  let A=[];try{A=JSON.parse(localStorage.getItem("otp-off")||"[]")}catch(e){}
+  $("offList").innerHTML=A.length?A.map(x=>`<li>${esc(x.name)} · ${x.n.toLocaleString()} tiles · ${esc(x.at)}</li>`).join(""):"<li class='mut'>None saved yet.</li>"}
+["offZ","off_topo","off_sat"].forEach(id=>$(id).addEventListener("change",offUI));
+let offStop=false;
+$("offGo").onclick=async()=>{const p=offPlan();if(!p.n)return;offStop=false;$("offGo").disabled=true;$("offCan").hidden=false;
+  const cache=await caches.open("otp-tiles");let done=0,fail=0;const jobs=[];p.ls.forEach(l=>p.T.forEach(([z,xx,y])=>jobs.push(tileUrl(l,z,xx,y))));
+  const upd=()=>{$("offBar").style.width=(done/jobs.length*100)+"%";$("offMsg").textContent=`Saving ${done.toLocaleString()} of ${jobs.length.toLocaleString()}${fail?` · ${fail} failed`:""}`};
+  let idx=0;const worker=async()=>{while(idx<jobs.length&&!offStop){const u=jobs[idx++];try{if(!(await cache.match(u))){let r;try{r=await fetch(u,{mode:"cors"})}catch(e){r=await fetch(u,{mode:"no-cors"})}if(r&&(r.ok||r.type==="opaque"))await cache.put(u,r);else fail++}}catch(e){fail++}done++;if(done%10===0)upd()}};
+  await Promise.all([1,2,3,4,5,6].map(worker));upd();
+  if(S.osm!==false&&!offStop){$("offMsg").textContent="Saving trail lines…";const C=osmCells(VB.a,VB.b,VB.c,VB.d).slice(0,60);for(const [i,j] of C){if(offStop)break;await osmFetchCell(i,j)}}
+  const nm=SEL!=null?trails[SEL].n:"Area near "+IM((VB.a+VB.b)/2).toFixed(2)+", "+((VB.c+VB.d)/2).toFixed(2);
+  if(!offStop){let A=[];try{A=JSON.parse(localStorage.getItem("otp-off")||"[]")}catch(e){}A.unshift({id:Date.now().toString(36),name:nm,n:jobs.length,at:new Date().toLocaleDateString(),bb:[VB.a,VB.b,VB.c,VB.d],ls:p.ls,z:+$("offZ").value,ref:Date.now()});try{localStorage.setItem("otp-off",JSON.stringify(A.slice(0,30)))}catch(e){}}
+  $("offMsg").textContent=offStop?"Stopped. What finished is saved.":`Saved for offline${fail?` (${fail} tiles failed; try again with signal)`:""}. Turn on Airplane Mode to test.`;
+  $("offGo").disabled=false;$("offCan").hidden=true;offUI();queue()};
+$("offCan").onclick=()=>{offStop=true};
+$("offDel").onclick=async()=>{if($("offDel").dataset.arm!=="1"){$("offDel").dataset.arm="1";$("offDel").textContent="Tap again to delete all";setTimeout(()=>{$("offDel").dataset.arm="";$("offDel").textContent="Delete offline maps"},3000);return}
+  await caches.delete("otp-tiles");try{await idbDo("readwrite",s=>s.clear(),"osm")}catch(e){}OSM.clear();try{localStorage.removeItem("otp-off")}catch(e){}
+  $("offDel").dataset.arm="";$("offDel").textContent="Delete offline maps";$("offMsg").textContent="Offline maps deleted.";offUI();drawMap()};
+async function offUsage(){try{const e=await navigator.storage.estimate();$("offUse").textContent="Using "+Math.round((e.usage||0)/1048576)+" MB on this phone."}catch(e){}}
+$("zlay").addEventListener("click",offUsage);
+
+// ---------- basemap (Natural Earth, public domain; drawn on a canvas under the pins) ----------
+let BM=null;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+const PAL={l:{w:"#a9cbe8",ld:"#efe9dc",pk:"#cfe2bd",st:"#a8977c",r0:"#e08e2f",r1:"#c8a066",r2:"#b3a690",tx:"#3a312a",ha:"#efe9dc",rv:"#7fb0dc",pt:"#3f7a3a"},
+  d:{w:"#1a2b3b",ld:"#26211c",pk:"#2b3a26",st:"#776753",r0:"#c97a26",r1:"#8f7650",r2:"#6b6052",tx:"#ebe3d8",ha:"#26211c",rv:"#35597a",pt:"#8fc48a"}};
+function prep(a,co){const c=new Float32Array(a.length);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<a.length;i+=2){const x=a[i]/1000,y=M(a[i+1]/1000);c[i]=x;c[i+1]=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return {c,bb:[x0,y0,x1,y1]}}
+async function loadBase(){try{const r=await fetch("basemap.json");if(!r.ok)return;const j=await r.json();
+  BM={land:j.land.map(a=>prep(a)),lakes:j.lakes.map(([k,a])=>Object.assign(prep(a),{k})),rivers:j.rivers.map(([k,a])=>Object.assign(prep(a),{k})),
+    states:j.states.map(a=>prep(a)),roads:j.roads.map(([cl,k,a])=>Object.assign(prep(a),{cl,k})),parks:j.parks.map(([n,a])=>Object.assign(prep(a),{n})),
+    places:j.places.map(([n,x,y,k,p])=>({n,x:x/1000,y:M(y/1000),k,p}))};
+  setNote();drawMap()}catch(e){}}
+function drawBase(X,Y,W,H){const cv=$("base"),dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);const lay=S.layer||"vec",C=PAL[lay==="sat"||isDark()?"d":"l"];
+  const Ym=m=>(VB.b-m)*P.s;
+  const span=IM(VB.b)-IM(VB.a),vx0=VB.c,vx1=VB.d,vy0=VB.a,vy1=VB.b;
+  const inV=b=>b[2]>=vx0&&b[0]<=vx1&&b[3]>=vy0&&b[1]<=vy1;
+  const path=(c,close)=>{let px=-1e9,py=-1e9;for(let i=0;i<c.length;i+=2){const sx=X(c[i]),sy=Ym(c[i+1]);if(i===0){x.moveTo(sx,sy)}else if(Math.abs(sx-px)+Math.abs(sy-py)>.8||i===c.length-2){x.lineTo(sx,sy)}else continue;px=sx;py=sy}if(close)x.closePath()};
+  const fillL=(L,col,f)=>{x.fillStyle=col;x.beginPath();for(const it of L)if(inV(it.bb)&&(!f||f(it)))path(it.c,true);x.fill()};
+  const strokeL=(L,col,w,f,dash)=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();for(const it of L)if(inV(it.bb)&&(!f||f(it)))path(it.c,false);x.stroke();x.setLineDash([])};
+  x.lineJoin="round";x.lineCap="round";
+  x.fillStyle=C.w;x.fillRect(0,0,W,H);
+  if(BM){fillL(BM.land,C.ld);if(lay==="vec"){fillL(BM.parks,C.pk);fillL(BM.lakes,C.w,it=>span<12||it.k<=3);strokeL(BM.rivers,C.rv,span<3?1.6:1,it=>span<10||it.k<=5)}}
+  let raster=false;if(lay!=="vec")raster=drawTiles(x,lay,W,H,dpr);
+  if(BM){strokeL(BM.states,lay==="sat"?"rgba(255,255,255,.6)":C.st,1.2,null,[6,4]);
+    if(lay==="vec"||!raster){const z=span<2.5?1.5:1;
+      strokeL(BM.roads,C.r2,1*z,it=>it.cl===2&&span<6);strokeL(BM.roads,C.r1,1.4*z,it=>it.cl===1&&(span<14||it.k<=5));strokeL(BM.roads,C.r0,2.2*z,it=>it.cl===0)}}
+  const ot=drawOsm(x,X,Ym,span);
+  if(LOG.length)logTracks(x,X,Y);
+  const occ=[],free=(a,b,c,d)=>{for(const o of occ)if(a<o[2]&&c>o[0]&&b<o[3]&&d>o[1])return false;occ.push([a,b,c,d]);return true};
+  x.textBaseline="middle";
+  if(span<.15)osmLabels(x,X,Ym,ot,free,C);
+  if(!BM)return;
+  if(lay==="vec"&&span<4){x.font="italic 600 12px Barlow,sans-serif";for(const p of BM.parks){if(!inV(p.bb))continue;const cx=X((p.bb[0]+p.bb[2])/2),cy=Ym((p.bb[1]+p.bb[3])/2),w=x.measureText(p.n).width;
+    if(cx<0||cx>W||cy<0||cy>H||!free(cx-w/2,cy-8,cx+w/2,cy+8))continue;x.fillStyle=C.pt;x.textAlign="center";x.fillText(p.n,cx,cy)}}
+  if(lay==="topo"&&raster)return;
+  const maxK=span>20?2:span>10?3:span>5?5:span>2.5?7:span>1?9:10;
+  x.textAlign="left";
+  for(const p of BM.places){if(p.k>maxK)continue;if(p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1)continue;const px=X(p.x),py=Ym(p.y);
+    const big=p.p>500000;x.font=(big?"700 14px":"600 12px")+" Barlow,sans-serif";const w=x.measureText(p.n).width;
+    if(!free(px-4,py-8,px+8+w,py+8))continue;
+    x.fillStyle=C.tx;x.beginPath();x.arc(px,py,big?3.2:2.4,0,7);x.fill();
+    x.lineWidth=3.5;x.strokeStyle=C.ha;x.strokeText(p.n,px+6,py);x.fillText(p.n,px+6,py)}}
+
+// ---------- map ----------
+let VB=null,P=null,SEL=null,curL=[],vis=[],drag=null,moved=false,raf=0;
+function fit(pts){if(!pts.length)return;let a=90,b=-90,c=180,d=-180;pts.forEach(([la,lo])=>{a=Math.min(a,la);b=Math.max(b,la);c=Math.min(c,lo);d=Math.max(d,lo)});
+  const pa=Math.max(.35,(b-a)*.18),pc=Math.max(.45,(d-c)*.12);VB={a:M(a-pa),b:M(b+pa),c:c-pc,d:d+pc,fresh:1}}
+function fitResults(){const L=curL;if(!L.length)return;
+  if(S.home&&$("fo").value==="dist"&&!$("fq").value.trim()&&!$("fs").value){fit([[S.home.la,S.home.lo],...L.slice(0,8).map(({t})=>[t.la,t.lo])])}
+  else{const P48=L.filter(({t})=>t.s!=="AK");fit((P48.length?P48:L).map(({t})=>[t.la,t.lo]))}}
+function renderList(refit){
+  curL=filtered();const dmax=+$("fd").value,o=$("fo").value;
+  $("fdV").textContent=dmax>=1500?"any":dmax+" road mi";
+  const nf=($("fs").value?1:0)+(dmax<1500?1:0)+($("fl").value?1:0)+($("fo2").checked?1:0);
+  $("fBadge").hidden=!nf;$("fBadge").textContent=nf;
+  $("fShow").textContent="Show "+curL.length+" trail"+(curL.length===1?"":"s");
+  $("sortLbl").textContent=(o==="dist"&&!S.home?"Set home to sort by distance":SORTS[o]);
+  if(SEL!=null&&!curL.some(x=>x.t.id===SEL))SEL=null;
+  if(refit||!VB)fitResults();
+  drawMap()}
+const PCOL=["","var(--g)","var(--b)","var(--k)","var(--k)"];
+function pin(r,x,y,big){const z=big?1.35:1,w=9*z;
+  const sh=r===1?`<circle cx="${x}" cy="${y}" r="${w}"/>`:r===2?`<rect x="${x-w*.85}" y="${y-w*.85}" width="${w*1.7}" height="${w*1.7}" rx="2"/>`:`<rect x="${x-w*.78}" y="${y-w*.78}" width="${w*1.56}" height="${w*1.56}" transform="rotate(45 ${x} ${y})"/>`;
+  return `<g style="fill:${PCOL[r]};stroke:#fff;stroke-width:2">${sh}${r===4?`<circle cx="${x}" cy="${y}" r="${w*.3}" style="fill:#fff;stroke:none"/>`:""}</g>`}
+function drawMap(){cancelAnimationFrame(raf);raf=0;
+  const svg=$("map"),W=svg.clientWidth,H=svg.clientHeight;
+  if(!W||!H||!VB){vis=curL;renderCards();return}
+  const k=1;
+  if(VB.fresh){const sx=(VB.d-VB.c)*k,sy=VB.b-VB.a,s0=Math.min(W/sx,H/sy),ex=(W/s0-sx)/2/k,ey=(H/s0-sy)/2;VB={a:VB.a-ey,b:VB.b+ey,c:VB.c-ex,d:VB.d+ex}}
+  const s=H/(VB.b-VB.a);P={k,s,W,H};
+  const X=lo=>(lo-VB.c)*k*s,Y=la=>(VB.b-M(la))*s;
+  const span=IM(VB.b)-IM(VB.a),step=[.25,.5,1,2,5,10,20].find(x=>span/x<=7)||20;
+  let g="";drawBase(X,Y,W,H);if(!BM){
+  for(let la=Math.ceil(IM(VB.a)/step)*step;la<=IM(VB.b);la+=step){const y=Y(la);g+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}"/><text x="6" y="${y-4}">${+la.toFixed(2)}°N</text>`}
+  for(let lo=Math.ceil(VB.c/step)*step;lo<=VB.d;lo+=step){const x=X(lo);g+=`<line y1="0" y2="${H}" x1="${x}" x2="${x}"/><text x="${x+4}" y="${H-6}">${+Math.abs(lo).toFixed(2)}°W</text>`}
+  }
+  vis=curL.filter(({t})=>{const x=X(t.lo),y=Y(t.la);return x>=-4&&x<=W+4&&y>=-4&&y<=H+4});
+  const C=[];vis.forEach(it=>{const x=X(it.t.lo),y=Y(it.t.la);const c=C.find(c=>Math.hypot(c.x-x,c.y-y)<26);if(c&&it.t.id!==SEL&&!c.m.some(m=>m.t.id===SEL)){c.m.push(it)}else C.push({x,y,m:[it]})});
+  const singles=C.filter(c=>c.m.length===1).length;
+  let pins="",lab="";
+  C.forEach((c,i)=>{if(c.m.length>1){const r=13+Math.min(8,c.m.length);pins+=`<g data-c="${i}" style="cursor:pointer"><circle cx="${c.x}" cy="${c.y}" r="${r}" style="fill:var(--sign);stroke:#fff;stroke-width:2.5"/><text x="${c.x}" y="${c.y+5}" text-anchor="middle" style="fill:#fff;font:700 15px Barlow,sans-serif">${c.m.length}</text></g>`;return}
+    const t=c.m[0].t,sel=t.id===SEL;
+    pins+=`<g data-t="${t.id}" style="cursor:pointer">${sel?`<circle cx="${c.x}" cy="${c.y}" r="20" style="fill:var(--acc);opacity:.35"/>`:""}<circle cx="${c.x}" cy="${c.y}" r="20" style="fill:transparent"/>${pin(t.r,c.x,c.y,sel)}</g>`;
+    if(sel||(singles<=12&&span<7))lab+=`<text x="${c.x+14}" y="${c.y+4}" class="${sel?"sl":""}">${esc(t.n)}</text>`});
+  let hm="";if(S.home){const x=X(S.home.lo),y=Y(S.home.la);if(x>-10&&x<W+10&&y>-10&&y<H+10)hm=`<g transform="translate(${x-9} ${y-9})"><path d="M1 9 9 1l8 8v8H1z" style="fill:var(--acc);stroke:#fff;stroke-width:2;stroke-linejoin:round"/></g>`}
+  svg.innerHTML=`<style>#map .gr line{stroke:light-dark(#d4ccbd,#2c2620);stroke-width:1}#map .gr text{font:12px Barlow,sans-serif;fill:var(--mut)}#map .lb text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(#e9e3d6,#1d1915);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#map .lb text.sl{font-size:15px;font-weight:700}</style>
+  <g class="gr">${g}</g>${hm}${geoSvg(X,Y)}<g class="lb">${lab}</g>${pins}`;
+  P.C=C;renderCards();renderPeek();osmEnsure()}
+function queue(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawMap()})}
+function zoom(f,cx,cy){if(!VB||!P)return;const {k,s,W,H}=P;cx=cx??W/2;cy=cy??H/2;const lo=VB.c+cx/(k*s),la=VB.b-cy/s;
+  if(f<1&&VB.b-VB.a<.06)return;if(f>1&&VB.b-VB.a>60)return;
+  VB={a:la-(la-VB.a)*f,b:la+(VB.b-la)*f,c:lo-(lo-VB.c)*f,d:lo+(VB.d-lo)*f};drawMap()}
+$("zin").onclick=()=>zoom(.5);$("zout").onclick=()=>zoom(2);$("zfit").onclick=()=>{fitResults();drawMap()};
+const mp=$("map");
+mp.addEventListener("wheel",e=>{e.preventDefault();const r=mp.getBoundingClientRect();zoom(e.deltaY>0?1.25:.8,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const pts=new Map();let pinch=null,multi=false,lastTap={t:0,x:0,y:0};
+const rel=e=>{const r=mp.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+function pinchStart(){const [p1,p2]=[...pts.values()];pinch={d0:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,m0:{x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2},vb:{...VB},s0:P.s,k:P.k};drag=null}
+mp.addEventListener("pointerdown",e=>{if(!VB||!P)return;try{mp.setPointerCapture(e.pointerId)}catch(err){}
+  if(!pts.size)multi=false;pts.set(e.pointerId,rel(e));
+  if(pts.size===2){multi=true;pinchStart();return}
+  if(pts.size===1){const p=rel(e);drag={x:p.x,y:p.y,vb:{...VB}};moved=false}});
+mp.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,rel(e));
+  if(pinch&&pts.size>=2){const [p1,p2]=[...pts.values()],d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,m={x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2};
+    const v=pinch.vb,sp0=v.b-v.a;let f=pinch.d0/d;f=Math.min(60/sp0,Math.max(.06/sp0,f));
+    const lo0=v.c+pinch.m0.x/(pinch.k*pinch.s0),la0=v.b-pinch.m0.y/pinch.s0,spLa=sp0*f,spLo=(v.d-v.c)*f,s1=pinch.s0/f;
+    GEO.follow=false;const b=la0+m.y/s1,c=lo0-m.x/(pinch.k*s1);VB={a:b-spLa,b,c,d:c+spLo};queue();return}
+  if(!drag)return;const p=rel(e),dx=p.x-drag.x,dy=p.y-drag.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;GEO.follow=false;
+  const {k,s}=P,v=drag.vb;VB={a:v.a+dy/s,b:v.b+dy/s,c:v.c-dx/(k*s),d:v.d-dx/(k*s)};queue()});
+function ptrEnd(e,cancel){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+  if(pts.size===1&&pinch){pinch=null;const p=[...pts.values()][0];drag={x:p.x,y:p.y,vb:{...VB}};moved=true;return}
+  if(pts.size)return;const was=drag;drag=null;pinch=null;if(cancel||multi||!was||moved)return;
+  const p=rel(e),now=Date.now();
+  if(now-lastTap.t<320&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<30){lastTap.t=0;zoom(.5,p.x,p.y);return}
+  lastTap={t:now,x:p.x,y:p.y};
+  const el=document.elementFromPoint(e.clientX,e.clientY),hit=el&&el.closest&&el.closest("[data-t],[data-c]");
+  if(!hit){if(SEL!=null){SEL=null;drawMap()}return}
+  if(hit.dataset.t!=null){select(+hit.dataset.t,false);return}
+  const c=P.C[+hit.dataset.c];if(c){fit(c.m.map(({t})=>[t.la,t.lo]));drawMap()}}
+mp.addEventListener("pointerup",e=>ptrEnd(e,false));
+mp.addEventListener("pointercancel",e=>ptrEnd(e,true));
+new ResizeObserver(()=>{if(VB&&P&&!VB.fresh){const {W,H}=P,svg=$("map");if(svg.clientWidth&&svg.clientHeight&&(svg.clientWidth!==W||svg.clientHeight!==H)){VB.fresh=1}}drawMap()}).observe(mp);
+function select(id,center){SEL=id;const t=trails[id];
+  if(center&&VB&&P){const ha=(VB.b-VB.a)/2,hc=(VB.d-VB.c)/2;VB={a:M(t.la)-ha*1.25,b:M(t.la)+ha*.75,c:t.lo-hc,d:t.lo+hc}}
+  drawMap();if(center&&innerWidth<900)window.scrollTo({top:0,behavior:"smooth"})}
+function meta(t,d){const th=trailHrs(t);return `<div class="meta"><span><b>${RN[t.r]}</b></span><span>${t.l==null?"Trail network":"<b>"+t.l+" mi</b> "+({T:"one-way",O:"each way",L:"loop"}[t.t])}</span>${th!=null?`<span class="nowrap">~${fmtH(th)} on trail</span>`:""}${d!=null?`<span class="nowrap"><b>~${Math.round(d)} mi</b> away</span>`:""}<span class="mut">${esc(SN[t.s])}</span></div>`}
+function pillOf(t){const sIn=inSeason(t,new Date());return sIn===null?`<span class="pill unk">Season: check</span>`:sIn?`<span class="pill open">In season</span>`:`<span class="pill closed">Typically closed</span>`}
+function renderPeek(){const el=$("peek");if(SEL==null){el.hidden=true;$("mnote").hidden=false;return}
+  const t=trails[SEL],d=distFromHome(t);el.hidden=false;$("mnote").hidden=true;
+  el.innerHTML=`<button class="x" data-x aria-label="Close preview">✕</button><h3>${rIcon(t.r)}${esc(t.n)}</h3>${meta(t,d)}<div style="display:flex;gap:4px">${doneP(t)}${pillOf(t)}</div>
+  <div class="acts"><a class="btn pri" href="#plan" data-plan="${t.id}">Plan day</a><a class="btn" href="${gmaps(t)}" target="_blank" rel="noopener">Directions</a><button class="btn" data-start="${t.id}">Start trail</button><button class="btn" data-off="${t.id}">Save offline</button><button class="btn" data-det="${t.id}">Details</button><a class="btn" href="https://earth.google.com/web/@${t.la},${t.lo},2500a,7000d,35y,0h,55t,0r" target="_blank" rel="noopener">Satellite 3D</a></div>`}
+$("peek").addEventListener("click",e=>{const of0=e.target.closest("[data-off]");if(of0){const t=trails[+of0.dataset.off],la2=t.t==="T"&&t.ela!=null?t.ela:t.la,lo2=t.t==="T"&&t.elo!=null?t.elo:t.lo;
+    fit([[Math.min(t.la,la2)-.04,Math.min(t.lo,lo2)-.04],[Math.max(t.la,la2)+.04,Math.max(t.lo,lo2)+.04]]);VB.a+=(VB.b-VB.a)*.12;VB.b-=(VB.b-VB.a)*.12;drawMap();layUI();offUsage();$("layDlg").showModal();return}
+  const st0=e.target.closest("[data-start]");if(st0){startTrail(+st0.dataset.start);return}
+  if(e.target.closest("[data-x]")){SEL=null;drawMap();return}
+  const p=e.target.closest("[data-plan]");if(p){$("pt").value=p.dataset.plan;S.plan.t=p.dataset.plan;save();renderPlan()}
+  const d=e.target.closest("[data-det]");if(d){const c=$("tc-"+d.dataset.det);if(c){c.querySelector("details").open=true;c.scrollIntoView({behavior:"smooth",block:"start"})}}});
+function renderCards(){
+  const n=vis.length,all=curL.length;
+  $("cnt").textContent=n===all?all+" trail"+(all===1?"":"s"):n+" of "+all+" trails in this area";
+  $("list").innerHTML=n?vis.map(({t,d})=>{const nH=(H[t.n]||[]).length;
+    return `<article class="tr${t.id===SEL?" sel":""}" id="tc-${t.id}"><div class="trt"><h3><button class="tbtn" data-sel="${t.id}" aria-label="Show ${esc(t.n)} on the map">${rIcon(t.r)}${esc(t.n)}</button></h3><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${doneP(t)}${pillOf(t)}</span></div>
+    ${meta(t,d)}
+    <div class="acts"><a class="btn pri" href="#plan" data-plan="${t.id}">Plan day</a><a class="btn" href="${gmaps(t)}" target="_blank" rel="noopener">Directions</a><button class="btn" data-start="${t.id}">Start trail</button></div>
+    <details class="more"><summary>${nH?nH+" named spots, notes and links":"Notes and links"}</summary><div>
+      <div class="small">${esc(seasonTxt(t))}. ${esc(t.note)}</div>
+      ${hl(t)}
+      <div class="small mut">${esc(t.m)}${t.c?" · "+esc(t.c)+" County":""} · ${t.la.toFixed(3)}, ${t.lo.toFixed(3)}</div>
+      <div class="acts"><a class="btn" href="https://www.google.com/search?q=${enc(t.n+" "+SN[t.s]+" trail conditions closure")}" target="_blank" rel="noopener">Current conditions</a><a class="btn" href="https://earth.google.com/web/@${t.la},${t.lo},2500a,7000d,35y,0h,55t,0r" target="_blank" rel="noopener">Satellite 3D</a><a class="btn" href="${yt(t.n+" "+SN[t.s]+" offroad trail")}" target="_blank" rel="noopener">Videos</a><a class="btn" href="${img(t.n+" "+SN[t.s]+" 4x4 trail")}" target="_blank" rel="noopener">Photos</a><a class="btn" href="#fire" data-fire="${t.id}">Fire rules</a></div>
+    </div></details></article>`}).join(""):all?`<p class="mut">No trails in this part of the map. <button class="btn" data-fitall>Show all ${all}</button></p>`:`<p class="mut">No trails match. Loosen a filter.</p>`;
+}
+function renderList_compat(){renderList(false)}
+$("list").addEventListener("click",e=>{const st0=e.target.closest("[data-start]");if(st0){startTrail(+st0.dataset.start);return}
+  const p=e.target.closest("[data-plan]");if(p){$("pt").value=p.dataset.plan;S.plan.t=p.dataset.plan;save();renderPlan()}
+  const sl=e.target.closest("[data-sel]");if(sl)select(+sl.dataset.sel,true);
+  if(e.target.closest("[data-fitall]")){fitResults();drawMap()}
+  const f=e.target.closest("[data-fire]");if(f){const t=trails[+f.dataset.fire];$("ffs").value=t.s;$("fft").value=t.id;renderFire()}});
+
+// ---------- plan ----------
+const opts=trails.map(t=>`<option value="${t.id}">${esc(t.n)} (${t.s})</option>`).join("");
+$("pt").innerHTML=opts;$("tpt").innerHTML=opts;$("fft").innerHTML+=opts;
+const today=new Date();const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+$("pdate").value=S.plan.date||iso(today);if(S.plan.t!=null)$("pt").value=S.plan.t;
+["pt","pdate","pdep","pspd","pover","pair","plun"].forEach(id=>$(id).addEventListener("input",()=>{S.plan={t:$("pt").value,date:$("pdate").value};save();renderPlan()}));
+function sunset(date,lat,lon){// NOAA approximation; returns Date (UTC instant) or null
+  const rad=Math.PI/180,J=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),12)/864e5+2440587.5,n=Math.round(J-2451545.0009+lon/360);
+  const Js=2451545.0009-lon/360+n,M=(357.5291+0.98560028*(Js-2451545))%360,C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad);
+  const L=(M+102.9372+C+180)%360,Jt=Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*L*rad),dec=Math.asin(Math.sin(L*rad)*Math.sin(23.44*rad));
+  const cw=(Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));if(cw<-1||cw>1)return null;
+  return new Date(((Jt+Math.acos(cw)/rad/360)-2440587.5)*864e5)}
+const tf=d=>d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+function updSum(t){const v=curV(),vok=+v.tank>0&&+v.hwy>0&&+v.trl>0,g=t?S.gas[t.id]||{}:{},emp=x=>x===""||x==null;
+  const gok=t&&!emp(g.last)&&(t.t!=="T"||!emp(g.exit));
+  $("sumT").textContent=(+$("pspd").value||45)+" mph · trail "+($("pover").value!==""?$("pover").value+" h":"auto");
+  $("sumV").textContent=vok?(v.n||"Saved vehicle"):"Needs MPG and tank";$("sumV").classList.toggle("need",!vok);
+  $("sumF").textContent=gok?"Leave "+S.fuel.start+"% · reserve "+S.fuel.res+"%":"Needs gas distances";$("sumF").classList.toggle("need",!gok)}
+function renderPlan(){
+  const t=trails[+$("pt").value];if(!t)return;updSum(t);
+  if(!S.home){$("pout").innerHTML=`<div class="empty"><b>Set your home to see the full day.</b><span class="mut small">Drive times, the sunset check and fuel stops all start from home.</span><button class="btn pri" data-home>Set home</button></div>`;return}
+  const spd=Math.max(20,+$("pspd").value||45),air=Math.max(0,+$("pair").value||0)/60,lun=Math.max(0,+$("plun").value||0)/60;
+  const outMi=roadMi(S.home.la,S.home.lo,t.la,t.lo);const ela=t.t==="T"&&t.ela!=null?t.ela:t.la,elo=t.t==="T"&&t.elo!=null?t.elo:t.lo;
+  const backMi=roadMi(ela,elo,S.home.la,S.home.lo);
+  const ov=$("pover").value;let th=ov!==""?+ov:trailHrs(t);const net=th==null;if(net)th=5;
+  const trMi=t.l!=null?(t.t==="O"?t.l*2:t.l):th*SPD[t.r];
+  const fp=fuelPlan(outMi,trMi,backMi,t),fok=!fp.need,fm=Math.max(0,+S.fuel.min||0)/60;
+  const segs=[];let p=0;const leg=(l,mi)=>{if(mi>0.05)segs.push([l,mi/spd,"sd",mi])};
+  if(fok)fp.out.forEach(s=>{leg("Drive out",s.at-p);segs.push(["Fuel stop",fm,"sf",s]);p=s.at});
+  leg("Drive out",outMi-p);
+  segs.push(["Air down",air,"sa"],["On trail",th,"st",trMi],["Stops and lunch",lun,"sl"],["Air up",air,"sa"]);
+  p=0;if(fok)fp.back.forEach(s=>{leg("Drive home",s.at-p);segs.push(["Fuel stop",fm,"sf",s]);p=s.at});
+  leg("Drive home",backMi-p);
+  const [y,mo,da]=$("pdate").value.split("-").map(Number);const [hh,mm]=($("pdep").value||"06:30").split(":").map(Number);
+  const start=new Date(y,mo-1,da,hh,mm);
+  const tot=segs.reduce((a,s)=>a+s[1],0);let cur=start.getTime();const rows=[];let offTrail=start;
+  segs.forEach(s=>{rows.push([new Date(cur),s[0],s[1],s[3]]);cur+=s[1]*36e5;if(s[0]==="Air up")offTrail=new Date(cur)});const home=new Date(cur);
+  const ss=sunset(new Date(y,mo-1,da),t.la,t.lo);const late=ss&&offTrail>ss;
+  const sunPos=ss?Math.min(100,Math.max(0,(ss-start)/(tot*36e5)*100)):null;
+  const inS=inSeason(t,new Date(y,mo-1,da));
+  const multi=tot>16;
+  $("pout").innerHTML=`<h3 style="font-size:28px">${rIcon(t.r)} ${esc(t.n)}</h3>
+  <div class="big" style="margin-top:8px">${fmtH(tot)}</div><div class="mut">door to door · home around <b class="nowrap">${tf(home)}</b>${home.getDate()!==start.getDate()?" (next day)":""}</div>
+  ${multi?`<p class="warn">Over 16 hours: plan this as a multi-day trip or camp near the trailhead.</p>`:""}
+  ${late?`<p class="warn">You'd still be on trail after sunset. Leave earlier or cut the trail short.</p>`:""}
+  ${inS===false?`<p class="warn">${esc(seasonTxt(t))} — this date is outside the typical season.</p>`:""}
+  <div class="bar" role="img" aria-label="Day timeline">${segs.filter(s=>s[1]>0).map(s=>`<div class="${s[2]}" style="width:${s[1]/tot*100}%" title="${s[0]}">${s[1]/tot>.12?s[0]:""}</div>`).join("")}${sunPos!=null&&sunPos<100?`<span class="sun" style="left:${sunPos}%" title="Sunset"></span>`:""}</div>
+  <div class="small mut">Orange line = sunset${ss?" at trailhead, "+tf(ss):""} (your device's time zone).</div>
+  <div class="acts" style="margin-top:12px"><a class="btn pri" href="${gmaps(t)}" target="_blank" rel="noopener">Exact drive in Google Maps</a><button class="btn" id="shareTrip">Copy trip plan</button><a class="btn" href="#sos" id="toTrip">Edit trip plan</a></div>
+  <div class="small mut" id="shareMsg" aria-live="polite"></div>
+  ${inS===null?`<p class="small">${esc(seasonTxt(t))}.</p>`:""}
+  ${net?`<p class="small">This is a trail network, so trail time is set to 5 h. Change it under Timing.</p>`:""}
+  ${t.t==="T"?`<p class="small">One-way route: the drive home starts from the far end${t.ela==null?" (end point not listed; using the start)":""}.</p>`:""}
+  <ol class="tl">${rows.map(r=>`<li${r[1]==="Fuel stop"?' class="fs"':""}><time>${tf(r[0])}</time><span><b>${r[1]}</b> · ${fmtH(r[2])}${r[1]==="Fuel stop"?` · add ~${r[3].add.toFixed(1)} gal · ${esc(r[3].why)}`:typeof r[3]==="number"?" · ~"+Math.round(r[3])+" mi":""}</span></li>`).join("")}<li><time>${tf(home)}</time><span><b>Home</b></span></li></ol>
+  ${fuelHTML(fp,t)}`;
+  lastFP=fok?fp:null;drawFuel();fillGas(t);
+  $("toTrip").onclick=()=>{$("tpt").value=t.id;renderTrip(home)};
+  lastHome=home;
+}
+let lastHome=null;
+$("pout").addEventListener("click",async e=>{
+  if(e.target.closest("[data-home]"))$("editHome").click();
+  const o=e.target.closest("[data-open]");if(o){const d=$(o.dataset.open);d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})}
+  if(e.target.closest("#shareTrip")){$("tpt").value=$("pt").value;renderTrip(lastHome);
+    try{await navigator.clipboard.writeText($("tptext").value);$("shareMsg").textContent="Trip plan copied. Paste it into a text to your contact."}
+    catch(err){$("shareMsg").textContent="Copy was blocked here. Open Edit trip plan to copy it by hand."}}});
+
+// ---------- vehicles and fuel ----------
+let lastFP=null;
+const FK={fstart:"start",fres:"res",fcan:"can",fmin:"min"};
+const curV=()=>S.vehicles.find(v=>v.id===S.vsel)||S.vehicles[0];
+const gasUrl=(la,lo)=>"https://www.google.com/maps/search/gas+station/@"+la+","+lo+",11z";
+function fillVeh(){$("vsel").innerHTML=S.vehicles.map((v,i)=>`<option value="${esc(v.id)}">${esc(v.n||"Vehicle "+(i+1))}</option>`).join("");$("vsel").value=S.vsel;
+  const v=curV();$("vn").value=v.n||"";$("vhwy").value=v.hwy??"";$("vtrl").value=v.trl??"";$("vtank").value=v.tank??"";$("vrng").value=v.tank>0&&v.hwy>0?Math.round(v.tank*v.hwy):"";
+  Object.entries(FK).forEach(([id,k])=>$(id).value=S.fuel[k]??"");fillGas()}
+function fillGas(t){t=t||trails[+$("pt").value];if(!t)return;const g=S.gas[t.id]||{},thru=t.t==="T"&&t.ela!=null;
+  [["flast","last"],["fexit","exit"]].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=g[k]??""});
+  $("fexit").placeholder=t.t==="T"?"":"Same as before";
+  $("gasIn").href=gasUrl(t.la,t.lo);$("gasOut").href=gasUrl(thru?t.ela:t.la,thru?t.elo:t.lo);
+  $("gasOut").style.display=thru?"":"none";$("gasIn").textContent=thru?"Find gas near trailhead":"Find gas near trailhead (also the exit)"}
+$("vsel").addEventListener("input",()=>{S.vsel=$("vsel").value;save();fillVeh();renderPlan()});
+$("vadd").onclick=()=>{const v={id:"v"+Date.now().toString(36),n:"",tank:"",hwy:"",trl:""};S.vehicles.push(v);S.vsel=v.id;save();fillVeh();renderPlan();$("vn").focus()};
+let delArm=0;
+$("vdel").onclick=()=>{if(Date.now()-delArm>3000){delArm=Date.now();$("vdel").textContent="Tap again";setTimeout(()=>{$("vdel").textContent="Delete"},3000);return}
+  delArm=0;$("vdel").textContent="Delete";if(S.vehicles.length<2)Object.assign(curV(),{n:"",tank:"",hwy:"",trl:""});else{S.vehicles=S.vehicles.filter(v=>v.id!==S.vsel);S.vsel=S.vehicles[0].id}save();fillVeh();renderPlan()};
+$("vn").addEventListener("input",()=>{curV().n=$("vn").value;const o=$("vsel").selectedOptions[0];if(o)o.textContent=$("vn").value||"Vehicle";save();renderPlan()});
+["vhwy","vtrl","vtank"].forEach(id=>$(id).addEventListener("input",()=>{const v=curV();v.hwy=$("vhwy").value;v.trl=$("vtrl").value;
+  if(id==="vhwy"&&!(+v.tank>0)&&+$("vrng").value>0&&+v.hwy>0){v.tank=String(Math.round(+$("vrng").value/+v.hwy*10)/10);$("vtank").value=v.tank}else v.tank=$("vtank").value;
+  if(id!=="vtrl")$("vrng").value=+v.tank>0&&+v.hwy>0?Math.round(v.tank*v.hwy):$("vrng").value;save();renderPlan()}));
+$("vrng").addEventListener("input",()=>{const v=curV(),r=+$("vrng").value,h=+$("vhwy").value;if(r>0&&h>0){v.tank=String(Math.round(r/h*10)/10);$("vtank").value=v.tank;save();renderPlan()}});
+Object.entries(FK).forEach(([id,k])=>$(id).addEventListener("input",()=>{S.fuel[k]=$(id).value;save();renderPlan()}));
+["flast","fexit"].forEach(id=>$(id).addEventListener("input",()=>{const t=trails[+$("pt").value];if(!t)return;const g=S.gas[t.id]=S.gas[t.id]||{};g[id==="flast"?"last":"exit"]=$(id).value;save();renderPlan()}));
+
+// Optimizer: run each highway leg as long as range allows (fewest stops), always top off at the LAST gas before the trailhead
+// so the trail starts as full as possible. Going home, stop at the first gas only if you can't pass it above reserve; otherwise run legs as long as range allows.
+function fuelPlan(outMi,trMi,backMi,t){
+  const v=curV(),f=S.fuel,tank=+v.tank,hwy=+v.hwy,trl=+v.trl;
+  if(!(tank>0&&hwy>0&&trl>0))return {need:"vehicle"};
+  const gs=S.gas[t.id]||{},emp=x=>x===""||x==null,Lr=gs.last,Er=emp(gs.exit)&&t.t!=="T"?gs.last:gs.exit;
+  if(emp(Lr)||emp(Er))return {need:"gas"};
+  const res=tank*Math.min(60,Math.max(0,+f.res||0))/100,can=Math.max(0,+f.can||0),last=Math.min(Math.max(0,+Lr),outMi),exitG=Math.min(Math.max(0,+Er),backMi);
+  const rng=g=>Math.max(0,(g-res)*hwy),out=[],back=[],pts=[];
+  let g=tank*Math.min(100,Math.max(0,+f.start||0))/100,pos=0;const gLeave=g;pts.push([0,g]);
+  const target=outMi-last;
+  while(pos+rng(g)<target-0.01){const step=rng(g);g-=step/hwy;pos+=step;pts.push([pos,g]);out.push({at:pos,add:tank-g,why:pos<1?"Fill up before you leave":"Range stop: you'd hit your reserve around here"});g=tank;pts.push([pos,g])}
+  g-=(target-pos)/hwy;pos=target;
+  if(tank-g>=0.5){pts.push([pos,g]);out.push({at:pos,add:tank-g,top:true,why:target<1?"Fill up before you leave":last<1?"Top off at the trailhead":"Top off: last gas before the trailhead"});g=tank;pts.push([pos,g])}
+  g-=last/hwy;pos=outMi;pts.push([pos,g]);const gTH=g,trailStart=pos;
+  const trailGal=trMi/trl,gEx=gTH+can-trailGal;pos+=trMi;pts.push([pos,gEx]);const trailEnd=pos;
+  const gAtGas=gEx-exitG/hwy,needCan=Math.max(0,res-(gAtGas-can));
+  let h=gEx,hp=0;
+  if(!(h>0&&rng(h)>=backMi-0.01)){if(rng(h)<exitG){h-=exitG/hwy;hp=exitG;pts.push([pos+hp,h]);back.push({at:hp,add:tank-Math.max(0,h),why:"First gas after the trail"});h=tank;pts.push([pos+hp,h])}
+    while(hp+rng(h)<backMi-0.01){const step=rng(h);h-=step/hwy;hp+=step;pts.push([pos+hp,h]);back.push({at:hp,add:tank-h,why:"Range stop on the way home"});h=tank;pts.push([pos+hp,h])}}
+  h-=(backMi-hp)/hwy;pts.push([pos+backMi,h]);
+  return {tank,res,can,trl,trMi,last,gLeave,out,gTH,trailGal,gEx,gAtGas,needCan,back,gHome:h,pts,trailStart,trailEnd,total:pos+backMi,minExit:res+exitG/hwy}}
+function fuelHTML(fp,t){
+  const v=curV(),head=`<div class="fuel"><h3 style="font-size:26px">Fuel · ${v.n?esc(v.n):"your vehicle"}</h3>`;
+  if(fp.need==="vehicle")return head+`<p class="mut">Add your vehicle's highway MPG, trail MPG and tank size (or range) to plan fuel stops.</p><button class="btn" data-open="accV">Enter vehicle</button></div>`;
+  if(fp.need==="gas")return head+`<p class="mut">Add how far the last gas station is before the trailhead${t.t==="T"?" and the first one after the trail exit":""}.</p><button class="btn" data-open="accF">Enter gas distances</button></div>`;
+  const pc=g=>Math.round(Math.max(0,g)/fp.tank*100),gl=g=>Math.max(0,g).toFixed(1);
+  const cell=(l,g,x)=>`<div>${l}<b>${gl(g)} gal</b><span class="mut">${pc(g)}%${x||""}</span><div class="gg"><i class="${g<fp.res-0.05?"lo":""}" style="width:${Math.min(100,pc(g))}%"></i></div></div>`;
+  const st=fp.gAtGas<0?`<p class="warn">Not enough fuel: you'd run dry before reaching gas after the trail. Carry at least ${Math.ceil(fp.needCan)} gal extra${fp.can?` (you've entered ${fp.can})`:""}, or pick a shorter trail.</p>`
+    :fp.gAtGas<fp.res-0.05?`<p class="warn">You'd reach gas after the trail ${(fp.res-fp.gAtGas).toFixed(1)} gal into your reserve. Carry at least ${Math.ceil(fp.needCan)} gal extra to keep the full reserve.</p>`
+    :`<p class="ok">Fuel works: ${(fp.gAtGas-fp.res).toFixed(1)} gal to spare above your reserve when you reach gas after the trail.</p>`;
+  const n=fp.out.length+fp.back.length,top=fp.out.some(s=>s.top),tc=fp.minExit+fp.trailGal/2;
+  return head+`<div class="big" style="font-size:clamp(32px,6vw,46px)">${gl(fp.gTH)} gal at the trailhead</div>
+  <div class="mut">${pc(fp.gTH)}% tank${fp.can?` + ${fp.can} gal in cans`:""} · trail needs ~${fp.trailGal.toFixed(1)} gal for ~${Math.round(fp.trMi)} mi at ${fp.trl} mpg${t.l==null?" (miles estimated from trail time)":""}</div>${st}
+  <div class="fchk">${cell("Leave home",fp.gLeave)}${cell("Trailhead",fp.gTH)}${t.t==="O"?cell("Turnaround",fp.gTH-fp.trailGal/2," no cans"):""}${cell("Leave trail",fp.gEx,fp.can?" incl. cans":"")}${cell("Home",fp.gHome)}</div>
+  <div class="fig"><svg id="fsvg" role="img" aria-label="Fuel level across the whole day"></svg></div>
+  <ul class="small" style="padding-left:20px;margin:8px 0">
+  <li><b>Stops:</b> ${n} total. ${top?(fp.last<1?"You top off at the trailhead":`You top off ~${Math.round(fp.last)} mi before the trailhead, at the last gas`)+", so the trail starts as full as possible.":"You'll be within half a gallon of full at the last gas, so no top-off is needed."}${fp.back.length?"":" No stop needed on the way home."}</li>
+  <li><b>Gauge rule:</b> leave the trail with at least ${gl(fp.minExit)} gal (${pc(fp.minExit)}%) to reach gas with your reserve.${t.t==="O"?` At the turnaround, have ${gl(tc)} gal (${pc(tc)}%) or more counting cans; turn back sooner if you're under.`:""}</li>
+  <li>Trail MPG swings with low range, idling and terrain. If your gauge drops faster than this plan, turn back early.</li></ul></div>`}
+const fro=new ResizeObserver(()=>drawFuel());
+function drawFuel(){const s=$("fsvg");if(!s||!lastFP)return;if(!s.dataset.o){s.dataset.o="1";fro.observe(s)}
+  const fp=lastFP,W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const pl=38,pr=8,pt=8,pb=22,ym=Math.max(fp.tank,...fp.pts.map(q=>q[1])),tot=fp.total||1;
+  const X=m=>pl+m/tot*(W-pl-pr),Y=g=>pt+(1-Math.max(0,g)/ym)*(H-pt-pb),x1=X(fp.trailStart),x2=Math.max(x1+3,X(fp.trailEnd));
+  s.innerHTML=`<rect x="${x1}" y="${pt}" width="${x2-x1}" height="${H-pt-pb}" style="fill:var(--sign);opacity:.22"/>
+  <line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--line)"/>
+  <line x1="${pl}" x2="${W-pr}" y1="${Y(fp.res)}" y2="${Y(fp.res)}" stroke-dasharray="4 4" style="stroke:#c0392b"/>
+  <text x="${pl-6}" y="${Y(fp.tank)+4}" text-anchor="end" font-size="12" style="fill:var(--mut)">Full</text>
+  <text x="${pl-6}" y="${Y(fp.res)+4}" text-anchor="end" font-size="12" style="fill:#c0392b">Res.</text>
+  <text x="${pl}" y="${H-6}" font-size="12" style="fill:var(--mut)">Home</text><text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="12" style="fill:var(--mut)">Home</text>
+  <text x="${(x1+x2)/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--ink)">Trail</text>
+  <polyline points="${fp.pts.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ")}" style="fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round"/>`}
+fillVeh();
+
+// ---------- fire ----------
+$("ffs").innerHTML=Object.entries(SN).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+$("ffs").value=S.home?.st||"CO";
+["ffs","fft"].forEach(id=>$(id).addEventListener("input",renderFire));
+function renderFire(){const s=$("ffs").value,t=$("fft").value!==""?trails[+$("fft").value]:null;const G=q=>"https://www.google.com/search?q="+enc(q);
+  const L=[];
+  if(s==="CO"){L.push(["Colorado county fire bans map (DFPC)","https://dfpc.colorado.gov/firerestriction"],["BLM Colorado fire restrictions by field office","https://www.blm.gov/programs/fire/regional-info/colorado/fire-restrictions"])}
+  if(t){if(t.c)t.c.split("/").forEach(c=>L.push([c.trim()+" County, "+t.s+" fire restrictions (sheriff)",G(c.trim()+" County "+SN[t.s]+" sheriff fire restrictions")]));
+    L.push([t.m+" fire restrictions",G(t.m.split(";")[0]+" fire restrictions")])}
+  L.push([SN[s]+" statewide fire restrictions",G(SN[s]+" fire restrictions today")],["National Forests in "+SN[s]+": alerts and restrictions",G(SN[s]+" national forest fire restrictions alerts")],["BLM "+SN[s]+" fire restrictions",G("BLM "+SN[s]+" fire restrictions")]);
+  $("flinks").innerHTML=L.map(([a,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(a)} →</a>`).join("")+`<p class="mut small" style="margin:6px 0 0">${s==="CO"?"The first two links go straight to the agency pages. The rest":"These links"} open a web search, since agency pages vary by county and forest.</p>`;}
+
+// ---------- emergency ----------
+function renderContacts(){$("clist").innerHTML=S.contacts.length?S.contacts.map((c,i)=>`<div class="call"><span><b>${esc(c.n)}</b><br><span class="mut small">${esc(c.r)} · <span class="nowrap">${esc(c.p)}</span></span></span><span class="row" style="flex:none;gap:6px"><a class="btn" href="tel:${esc(c.p.replace(/[^\d+]/g,""))}">Call</a><button class="btn" data-del="${i}" aria-label="Remove ${esc(c.n)}">✕</button></span></div>`).join(""):`<p class="mut">No contacts yet.</p>`;renderTrip()}
+$("cform").addEventListener("submit",e=>{e.preventDefault();S.contacts.push({n:$("cn").value.trim(),r:$("cr").value.trim(),p:$("cp").value.trim()});$("cn").value=$("cr").value=$("cp").value="";save();renderContacts()});
+$("clist").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){S.contacts.splice(+b.dataset.del,1);save();renderContacts()}});
+const vf={vm:"model",vc:"color",vp:"plate",vx:"comms"};
+Object.entries(vf).forEach(([id,k])=>{$(id).value=S.veh[k]||"";$(id).addEventListener("input",()=>{S.veh[k]=$(id).value;save();renderTrip()})});
+$("tpt").addEventListener("input",()=>renderTrip());
+function renderTrip(homeAt){const t=trails[+$("tpt").value];if(!t)return;const V=S.veh;const back=homeAt||lastHome;
+  const lines=[`TRIP PLAN — ${$("pdate").value||""}`,`Trail: ${t.n}, ${SN[t.s]} (${RN[t.r]})`,`Land manager: ${t.m}${t.c?" · "+t.c+" County":""}`,`Trailhead: ${t.la.toFixed(4)}, ${t.lo.toFixed(4)} (approx.)`,`Map: https://www.google.com/maps?q=${t.la},${t.lo}`,
+  `Vehicle: ${V.model||"________"} · ${V.color||"color ____"} · plate ${V.plate||"________"}`,`Comms: ${V.comms||"phone only"}`,
+  `Expected home: ${back?back.toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"________"}`,
+  `If you haven't heard from me 2 hours after that, call 911 or the ${t.c?t.c.split("/")[0].trim()+" County":"local county"} Sheriff and give them this message.`];
+  $("tptext").value=lines.join("\n")}
+$("tpcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("tptext").value);$("tpmsg").textContent="Copied. Paste it into a text to your contact."}catch(e){$("tptext").select();$("tpmsg").textContent="Copy blocked here: the text is selected, copy it manually."}};
+
+// ---------- active trail + logbook ----------
+const LLS="otp-log-v1";let LOG=[],logCol=null,assetsNS=null;
+try{const v=JSON.parse(localStorage.getItem(LLS)||"null");if(Array.isArray(v))LOG=v}catch(e){}
+const saveLocalLog=()=>{try{localStorage.setItem(LLS,JSON.stringify(LOG))}catch(e){}};
+const hm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+const doneCount=id=>LOG.filter(e=>+e.tid===+id).length;
+const doneP=t=>{const n=doneCount(t.id);return n?`<span class="pill done">Done${n>1?" ×"+n:""}</span>`:""};
+function trailMi(t){return t.l==null?null:(t.t==="O"?t.l*2:t.l)}
+let abT=0,canArm=0;
+function showBar(){const a=S.active;$("actBar").hidden=!a;document.body.classList.toggle("act",!!a);clearInterval(abT);if(!a)return;
+  const t=trails[a.tid];$("abName").textContent="On trail: "+(t?t.n:"trail");
+  const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-a.ts)/1000));$("abTime").textContent="Started "+tf(new Date(a.ts))+" · "+Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0")+(a.pts&&a.pts.length>1?" · "+(a.mi||0).toFixed(1)+" mi":GEO.on?" · GPS on":"")};tick();abT=setInterval(tick,1000)}
+function startTrail(id){if(S.active&&+S.active.tid!==+id){$("abName").textContent="Finish or cancel this trail first";setTimeout(showBar,2500);return}
+  if(!S.active){S.active={tid:+id,ts:Date.now(),pts:[],mi:0};save()}geoStart();wakeOn();showBar();if(location.hash!=="#trails"&&location.hash!=="")location.hash="#trails";select(+id,true)}
+$("abCan").onclick=()=>{if(Date.now()-canArm>3000){canArm=Date.now();$("abCan").textContent="Tap to confirm";setTimeout(()=>$("abCan").textContent="Cancel",3000);return}
+  canArm=0;$("abCan").textContent="Cancel";S.active=null;save();wakeOff();showBar();drawMap()};
+$("abFin").onclick=()=>{const a=S.active;if(!a)return;const s=new Date(a.ts),n=new Date();let track=null;
+  if(a.pts&&a.pts.length>1){const st=Math.max(1,Math.ceil(a.pts.length/1500));track={pts:a.pts.filter((p,i)=>i%st===0||i===a.pts.length-1).map(p=>[p[0],p[1]]),mi:a.mi||0}}
+  openLog({tid:a.tid,date:iso(s),start:hm(s),end:hm(n),track},true)};
+
+// dialog
+let ED=null,fromActive=false,newUploads=[];
+$("lgTrail").innerHTML=opts;
+$("lgRate").innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" aria-label="${i} of 5" aria-pressed="false">★</button>`).join("");
+const setRate=v=>{ED.rate=v;$("lgRate").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v<=v))};
+$("lgRate").onclick=e=>{const b=e.target.closest("[data-v]");if(b)setRate(+b.dataset.v===ED.rate?0:+b.dataset.v)};
+function openLog(e,act){fromActive=!!act;newUploads=[];
+  ED=Object.assign({id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tid:+$("pt").value||0,date:iso(new Date()),start:"",end:"",cond:"",rate:0,notes:"",photos:[],track:null},JSON.parse(JSON.stringify(e||{})));
+  $("lgTitle").textContent=act?"Finish and log":LOG.some(x=>x.id===ED.id)?"Edit trip":"Log a past trip";
+  $("lgTrail").value=ED.tid;$("lgDate").value=ED.date;$("lgStart").value=ED.start;$("lgEnd").value=ED.end;$("lgCond").value=ED.cond;$("lgNotes").value=ED.notes;setRate(ED.rate||0);
+  $("lgPhotos").value="";$("lgGpx").value="";$("lgMsg").textContent="";
+  gpxInfo();thumbs();$("logDlg").showModal()}
+const blob=id=>"/_blob/"+encodeURIComponent(id);
+function thumbs(){$("lgThumbs").innerHTML=ED.photos.map((p,i)=>`<div>${imgTag(p.id)}<button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></div>`).join("");hydrate($("lgThumbs"))}
+$("lgThumbs").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){ED.photos.splice(+b.dataset.rm,1);thumbs()}};
+async function shrink(f){try{const bm=await createImageBitmap(f,{imageOrientation:"from-image"});const m=Math.min(1,1800/Math.max(bm.width,bm.height));
+  const c=document.createElement("canvas");c.width=Math.round(bm.width*m);c.height=Math.round(bm.height*m);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||f),"image/jpeg",.85))}catch(e){return f}}
+$("lgPhotos").addEventListener("change",async()=>{const fs=[...$("lgPhotos").files];$("lgPhotos").value="";if(!fs.length)return;
+  for(let i=0;i<fs.length;i++){$("lgMsg").textContent="Saving photo "+(i+1)+" of "+fs.length+"…";
+    try{const id=assetsNS?(await assetsNS.upload(await shrink(fs[i]))).id:await storePhoto(fs[i]);ED.photos.push({id});newUploads.push(id);thumbs()}
+    catch(err){$("lgMsg").textContent="A photo didn't upload: "+(err&&err.message?err.message:"try again");return}}
+  $("lgMsg").textContent=fs.length+" photo"+(fs.length>1?"s":"")+" added."});
+function gpxInfo(){const k=ED.track;$("lgGpxInfo").textContent=k?"Route attached: "+k.mi.toFixed(1)+" mi, "+k.pts.length+" points.":""}
+$("lgGpx").addEventListener("change",async()=>{const f=$("lgGpx").files[0];if(!f)return;
+  try{const x=new DOMParser().parseFromString(await f.text(),"application/xml");const P=[...x.querySelectorAll("trkpt,rtept")].map(n=>[+n.getAttribute("lat"),+n.getAttribute("lon"),n.querySelector("time")?.textContent]).filter(p=>isFinite(p[0])&&isFinite(p[1]));
+    if(P.length<2){$("lgGpxInfo").textContent="No track points found in that file.";return}
+    let mi=0;for(let i=1;i<P.length;i++)mi+=hav(P[i-1][0],P[i-1][1],P[i][0],P[i][1]);
+    const st=Math.max(1,Math.ceil(P.length/400)),pts=P.filter((p,i)=>i%st===0||i===P.length-1).map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);
+    ED.track={pts,mi};const t0=P[0][2]&&new Date(P[0][2]),t1=P[P.length-1][2]&&new Date(P[P.length-1][2]);
+    if(t0&&!isNaN(t0)&&!fromActive){$("lgDate").value=iso(t0);$("lgStart").value=hm(t0);if(t1&&!isNaN(t1))$("lgEnd").value=hm(t1)}
+    gpxInfo()}catch(e){$("lgGpxInfo").textContent="Couldn't read that file as GPX."}});
+$("lgCancel").onclick=async()=>{$("logDlg").close();for(const id of newUploads)await dropPhoto(id);newUploads=[]};
+$("logForm").addEventListener("submit",async e=>{e.preventDefault();
+  Object.assign(ED,{tid:+$("lgTrail").value,date:$("lgDate").value,start:$("lgStart").value,end:$("lgEnd").value,cond:$("lgCond").value,notes:$("lgNotes").value.trim()});
+  if(!ED.created)ED.created=Date.now();
+  const i=LOG.findIndex(x=>x.id===ED.id);if(i>=0)LOG[i]=ED;else LOG.push(ED);saveLocalLog();
+  $("lgMsg").textContent="Saving…";
+  try{if(logCol)await logCol.doc(ED.id).set(JSON.parse(JSON.stringify(ED)))}catch(err){$("lgMsg").textContent="Saved on this device; account sync failed.";}
+  if(fromActive){S.active=null;save();wakeOff();showBar()}
+  newUploads=[];$("logDlg").close();renderLog();if(location.hash!=="#log")location.hash="#log";drawMap()});
+function mins(e){if(!e.start||!e.end)return null;const [a,b]=e.start.split(":").map(Number),[c,d]=e.end.split(":").map(Number);let m=c*60+d-(a*60+b);if(m<0)m+=1440;return m}
+function trackSvg(k){const la=k.pts.map(p=>p[0]),lo=k.pts.map(p=>p[1]),a=Math.min(...la),b=Math.max(...la),c=Math.min(...lo),d=Math.max(...lo),kk=Math.cos((a+b)/2*Math.PI/180);
+  const w=Math.max(1e-4,(d-c)*kk),h=Math.max(1e-4,b-a),sc=Math.min(280/w,110/h),ox=(300-w*sc)/2,oy=(130-h*sc)/2;
+  const pt=p=>(ox+(p[1]-c)*kk*sc).toFixed(1)+","+(oy+(b-p[0])*sc).toFixed(1);const s=k.pts[0],z=k.pts[k.pts.length-1];
+  return `<svg class="trk" viewBox="0 0 300 130" role="img" aria-label="Recorded route"><polyline points="${k.pts.map(pt).join(" ")}" style="fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/><circle cx="${pt(s).split(",")[0]}" cy="${pt(s).split(",")[1]}" r="5" style="fill:var(--g);stroke:#fff;stroke-width:2"/><circle cx="${pt(z).split(",")[0]}" cy="${pt(z).split(",")[1]}" r="5" style="fill:var(--k);stroke:#fff;stroke-width:2"/></svg>`}
+let delArmL={id:null,t:0};
+function renderLog(){const L=[...LOG].sort((a,b)=>(b.date+(b.start||"")).localeCompare(a.date+(a.start||"")));
+  const uniq=new Set(L.map(e=>+e.tid)).size,mn=L.reduce((s,e)=>s+(mins(e)||0),0),mi=L.reduce((s,e)=>s+(e.track?e.track.mi:(trailMi(trails[e.tid]||{})||0)),0),ph=L.reduce((s,e)=>s+(e.photos||[]).length,0);
+  $("lgSum").innerHTML=[[L.length,"trips logged"],[uniq,"different trails"],[Math.round(mn/60*10)/10,"hours on trail"],[Math.round(mi),"trail miles"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+  $("lgList").innerHTML=L.length?L.map(e=>{const t=trails[e.tid]||{n:"Unknown trail",r:1,s:""},m=mins(e),dt=new Date(e.date+"T12:00");
+    return `<article class="lent"><h3>${rIcon(t.r)}${esc(t.n)}</h3>
+    <div class="meta"><span><b>${isNaN(dt)?esc(e.date):dt.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</b></span>${e.start?`<span>${esc(e.start)}${e.end?"–"+esc(e.end):""}</span>`:""}${m!=null?`<span>${fmtH(m/60)}</span>`:""}${e.track?`<span>${e.track.mi.toFixed(1)} mi tracked</span>`:""}${e.cond?`<span>${esc(e.cond)}</span>`:""}${e.rate?`<span style="color:var(--acc)">${"★".repeat(e.rate)}</span>`:""}</div>
+    ${e.notes?`<div class="small" style="white-space:pre-wrap">${esc(e.notes)}</div>`:""}
+    ${(e.photos||[]).length?`<div class="phs">${e.photos.map(p=>`<button data-ph="${esc(p.id)}" aria-label="Open photo">${imgTag(p.id)}</button>`).join("")}</div>`:""}
+    ${e.track?trackSvg(e.track):""}
+    <div class="acts"><button class="btn" data-ed="${esc(e.id)}">Edit</button><button class="btn" data-dl="${esc(e.id)}">Delete</button></div></article>`}).join(""):`<p class="mut">No trips yet. Tap <b>Start trail</b> on a trail when you head out, or log a past trip.</p>`;hydrate($("lgList"))}
+$("lgAdd").onclick=()=>openLog(null,false);
+$("lgList").addEventListener("click",async e=>{const p=e.target.closest("[data-ph]");if(p){$("phImg").removeAttribute("src");urlFor(p.dataset.ph).then(u=>{if(u)$("phImg").src=u});$("phDlg").showModal();return}
+  const ed=e.target.closest("[data-ed]");if(ed){openLog(LOG.find(x=>x.id===ed.dataset.ed),false);return}
+  const dl=e.target.closest("[data-dl]");if(dl){const id=dl.dataset.dl;if(delArmL.id!==id||Date.now()-delArmL.t>3000){delArmL={id,t:Date.now()};dl.textContent="Tap again to delete";return}
+    const en=LOG.find(x=>x.id===id);LOG=LOG.filter(x=>x.id!==id);saveLocalLog();renderLog();drawMap();
+    try{if(logCol)await logCol.doc(id).delete()}catch(err){}
+    if(en)for(const ph of en.photos||[])await dropPhoto(ph.id)}});
+$("phClose").onclick=()=>$("phDlg").close();$("phDlg").addEventListener("click",e=>{if(e.target===$("phDlg"))$("phDlg").close()});
+async function connectLog(uid){try{assetsNS=await claude.use("assets")}catch(e){}
+  if(!db||!uid)return;logCol=db.collection("data/users/"+uid+"/lists/log");
+  try{const snap=await logCol.get();if(snap.metadata?.fromCache)return;const srv=snap.docs.map(d=>JSON.parse(JSON.stringify(d.data())));
+    const ids=new Set(srv.map(x=>x.id)),loc=LOG.filter(x=>!ids.has(x.id));
+    for(const x of loc){try{await logCol.doc(x.id).set(x)}catch(e){}}
+    LOG=srv.concat(loc);saveLocalLog();renderLog();drawMap()}catch(e){}}
+
+// ---------- standalone: GPS, track recording, local photos, backup ----------
+const GEO={on:false,follow:false,pos:null,wid:null,err:""};
+let wake=null;
+async function wakeOn(){try{if(S.active&&"wakeLock" in navigator&&!wake){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
+function wakeOff(){try{wake&&wake.release()}catch(e){}wake=null}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){wakeOn();if(S.active&&!GEO.on)geoStart()}});
+function geoStart(){if(GEO.on)return;if(!navigator.geolocation){geoMsg("This browser can't share location.");return}
+  GEO.on=true;$("zloc").classList.add("on");
+  GEO.wid=navigator.geolocation.watchPosition(onPos,e=>{GEO.on=false;GEO.wid=null;$("zloc").classList.remove("on");
+    geoMsg(e.code===1?"Location is off for this app. iPhone: Settings > Privacy & Security > Location Services > Safari Websites > While Using.":"Can't get a GPS fix yet. Move to open sky and tap the locate button again.")},
+    {enableHighAccuracy:true,maximumAge:3000,timeout:30000})}
+function geoMsg(t){GEO.err=t;$("mnote").textContent=t;$("mnote").hidden=false}
+function onPos(p){const c=p.coords;GEO.pos={la:c.latitude,lo:c.longitude,acc:c.accuracy||0,t:p.timestamp};GEO.err="";
+  setNote();
+  const a=S.active;
+  if(a&&GEO.pos.acc<=60){a.pts=a.pts||[];a.mi=a.mi||0;const L=a.pts[a.pts.length-1];
+    const d=L?hav(L[0],L[1],GEO.pos.la,GEO.pos.lo):1;
+    if(!L||d>0.008||p.timestamp-L[2]>60000){a.pts.push([+GEO.pos.la.toFixed(6),+GEO.pos.lo.toFixed(6),p.timestamp]);if(L)a.mi+=d;save()}}
+  if(GEO.follow&&VB&&P){const ha=(VB.b-VB.a)/2,hc=(VB.d-VB.c)/2;VB={a:M(GEO.pos.la)-ha,b:M(GEO.pos.la)+ha,c:GEO.pos.lo-hc,d:GEO.pos.lo+hc}}
+  queue()}
+$("zloc").onclick=()=>{GEO.follow=true;$("zloc").classList.add("on");if(!GEO.on)geoStart();
+  if(GEO.pos&&VB){const sp=Math.min(VB.b-VB.a,.16),r=P?P.W/P.H:1,hc=sp/2*r,mc=M(GEO.pos.la);VB={a:mc-sp/2,b:mc+sp/2,c:GEO.pos.lo-hc,d:GEO.pos.lo+hc};drawMap()}
+  else geoMsg("Finding your location…")};
+function geoSvg(X,Y){let s="";const a=S.active;
+  if(a&&a.pts&&a.pts.length>1)s+=`<polyline points="${a.pts.map(p=>X(p[1]).toFixed(1)+","+Y(p[0]).toFixed(1)).join(" ")}" style="fill:none;stroke:#ff6a13;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;opacity:.9"/>`;
+  if(GEO.pos){const x=X(GEO.pos.lo),y=Y(GEO.pos.la),r=Math.max(0,GEO.pos.acc/111320*P.s);
+    s+=`<circle cx="${x}" cy="${y}" r="${Math.min(r,400)}" style="fill:#1a73e8;opacity:.15"/><circle cx="${x}" cy="${y}" r="9" style="fill:#1a73e8;stroke:#fff;stroke-width:3"/>`}
+  return s}
+function logTracks(x,X,Y){x.strokeStyle="#b5458c";x.lineWidth=3;x.globalAlpha=.75;x.setLineDash([]);x.beginPath();
+  for(const e of LOG){const k=e.track;if(!k||!k.pts||k.pts.length<2)continue;k.pts.forEach((p,i)=>{const sx=X(p[1]),sy=Y(p[0]);i?x.lineTo(sx,sy):x.moveTo(sx,sy)})}x.stroke();x.globalAlpha=1}
+
+// local photo store (IndexedDB)
+let _idb=null;
+const idb=()=>_idb||(_idb=new Promise((res,rej)=>{const r=indexedDB.open("otp-photos",2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("p"))d.createObjectStore("p");if(!d.objectStoreNames.contains("osm"))d.createObjectStore("osm")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idbDo=(mode,fn,st="p")=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+const idbPut=(id,b)=>idbDo("readwrite",s=>s.put(b,id)),idbGet=id=>idbDo("readonly",s=>s.get(id)),idbDel=id=>idbDo("readwrite",s=>s.delete(id));
+const OU=new Map();
+async function urlFor(id){if(!id.startsWith("L"))return blob(id);if(OU.has(id))return OU.get(id);const b=await idbGet(id);if(!b)return "";const u=URL.createObjectURL(b);OU.set(id,u);return u}
+function imgTag(id){return id.startsWith("L")?`<img data-lid="${esc(id)}" alt="">`:`<img src="${blob(id)}" alt="" loading="lazy">`}
+function hydrate(root){root.querySelectorAll("img[data-lid]:not([src])").forEach(async im=>{const u=await urlFor(im.dataset.lid);if(u)im.src=u})}
+async function storePhoto(f){const b=await shrink(f),id="L"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await idbPut(id,b);return id}
+async function dropPhoto(id){try{if(id.startsWith("L")){await idbDel(id);if(OU.has(id)){URL.revokeObjectURL(OU.get(id));OU.delete(id)}}else if(assetsNS)await assetsNS.delete(id)}catch(e){}}
+
+// backup
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+$("bkOut").onclick=async()=>{$("bkMsg").textContent="Packing backup…";
+  const ph={};for(const e of LOG)for(const p of e.photos||[])if(p.id.startsWith("L")){const b=await idbGet(p.id);if(b)ph[p.id]=await b64(b)}
+  const s=JSON.parse(JSON.stringify(S));delete s.active;
+  const file=new File([JSON.stringify({app:"offroad-trail-planner",v:1,at:new Date().toISOString(),S:s,LOG,ph})],"further-backup-"+iso(new Date())+".json",{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Further backup"});$("bkMsg").textContent="Backup shared. Save it to Files or iCloud.";return}}catch(e){if(e.name==="AbortError"){$("bkMsg").textContent="";return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();$("bkMsg").textContent="Backup downloaded."};
+$("bkIn").addEventListener("change",async()=>{const f=$("bkIn").files[0];$("bkIn").value="";if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=="offroad-trail-planner")throw 0;
+    for(const [id,d] of Object.entries(j.ph||{})){const b=await (await fetch(d)).blob();await idbPut(id,b)}
+    const ids=new Set(LOG.map(e=>e.id));(j.LOG||[]).forEach(e=>{if(!ids.has(e.id))LOG.push(e)});saveLocalLog();
+    if(j.S){const act=S.active;S=Object.assign({home:null,contacts:[],veh:{},plan:{}},j.S);S.active=act;normS();save();fillVeh();Object.entries(vf).forEach(([i,k])=>$(i).value=S.veh[k]||"");if(S.home)$("ffs").value=S.home.st}
+    renderAll();renderLog();$("bkMsg").textContent="Restored "+(j.LOG||[]).length+" trips and your settings."}
+  catch(e){$("bkMsg").textContent="That file isn't a Further backup."}});
+
+// install hint, offline, storage
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+try{if(!standalone&&!localStorage.getItem("otp-hint")){$("instHint").hidden=false}}catch(e){}
+$("instX").onclick=()=>{$("instHint").hidden=true;try{localStorage.setItem("otp-hint","1")}catch(e){}};
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+// ---------- keep saved maps fresh whenever there's signal ----------
+const getAreas=()=>{try{return JSON.parse(localStorage.getItem("otp-off")||"[]")}catch(e){return []}};
+const putAreas=A=>{try{localStorage.setItem("otp-off",JSON.stringify(A.slice(0,30)))}catch(e){}};
+let refreshing=false;
+async function refreshAreas(){if(refreshing||!navigator.onLine||S.autoRef===false||!("caches" in window))return;
+  const A=getAreas(),due=A.filter(a=>a.bb&&Date.now()-(a.ref||0)>864e5);if(!due.length)return;refreshing=true;
+  const cache=await caches.open("otp-tiles");
+  for(const a of due){if(!navigator.onLine)break;const [ba,bb,bc,bd]=a.bb,jobs=[];
+    tilesFor(ba,bb,bc,bd,Math.max(8,a.z-6),a.z).forEach(([z,xx,y])=>(a.ls||["topo"]).forEach(l=>jobs.push(tileUrl(l,z,xx,y))));
+    let i=0;const w=async()=>{while(i<jobs.length&&navigator.onLine){const u=jobs[i++];try{let r;try{r=await fetch(u,{mode:"cors",cache:"reload"})}catch(e){r=await fetch(u,{mode:"no-cors",cache:"reload"})}if(r&&(r.ok||r.type==="opaque"))await cache.put(u,r)}catch(e){}}};
+    await Promise.all([w(),w(),w()]);
+    if(S.osm!==false)for(const [ci,cj] of osmCells(ba,bb,bc,bd).slice(0,60)){if(!navigator.onLine)break;await osmFetchCell(ci,cj,true)}
+    if(navigator.onLine){const B=getAreas(),m=B.find(x=>x.id===a.id);if(m){m.ref=Date.now();putAreas(B)}}}
+  refreshing=false;queue()}
+window.addEventListener("online",()=>setTimeout(refreshAreas,3000));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(refreshAreas,4000)});
+setTimeout(refreshAreas,6000);
+$("offAuto").onchange=()=>{S.autoRef=$("offAuto").checked;save();if(S.autoRef)refreshAreas()};
+
+// ---------- routing ----------
+const V=["trails","plan","log","fire","sos"];let routed=false;
+function route(){const h=location.hash.slice(1);const v=V.includes(h)?h:"trails";V.forEach(x=>{$("v-"+x).classList.toggle("on",x===v)});document.querySelectorAll("nav.tabs a").forEach(a=>{a.removeAttribute("aria-current");if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page")});if(v==="plan")renderPlan();if(v==="sos")renderTrip();if(v==="log")renderLog();if(routed)window.scrollTo(0,0);routed=true}
+window.addEventListener("hashchange",route);
+function renderAll(){homeLabel();renderList(true);renderPlan();renderFire();renderContacts()}
+renderAll();renderLog();showBar();route();loadBase();if(S.active){geoStart();wakeOn()}
+
+// ---------- account sync ----------
+(async()=>{try{const u=await claude.use("user");db=await claude.use("db");if(!db||!u){connectLog(null);return}const id=await u.id();docRef=db.collection("data/users/"+id).doc("profile");connectLog(id);
+  const snap=await docRef.get();if(snap.exists){const d=snap.data();S=Object.assign({home:null,contacts:[],veh:{},plan:{}},JSON.parse(JSON.stringify(d)));normS();fillVeh();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+    Object.entries(vf).forEach(([i,k])=>$(i).value=S.veh[k]||"");if(S.plan.t!=null)$("pt").value=S.plan.t;if(S.home)$("ffs").value=S.home.st;renderAll();showBar()}
+  else if(!snap.metadata?.fromCache&&(S.home||S.contacts.length))save();
+  $("saveState").textContent="Synced to your account"}catch(e){}})();
+}
+</script>
+</body>
+</html>
