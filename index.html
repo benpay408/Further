@@ -99,7 +99,7 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:16px 16
 .mapw{position:relative;height:max(360px,64vh);background:light-dark(#e9e3d6,#1d1915);overflow:hidden}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 #map:active{cursor:grabbing}
-.mtop{position:absolute;top:10px;left:10px;right:10px;z-index:3;display:grid;gap:8px;pointer-events:none}
+.mtop{position:absolute;top:10px;left:10px;right:10px;z-index:6;display:grid;gap:8px;pointer-events:none}
 .mtop>*{pointer-events:auto}
 .sbar{display:flex;gap:8px}.sbar input{flex:1;box-shadow:0 2px 10px #0003;border-color:transparent}
 .sbar .btn{box-shadow:0 2px 10px #0003;border-color:transparent;background:var(--bg)}
@@ -116,6 +116,7 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:16px 16
 .keyp{position:absolute;left:10px;bottom:104px;z-index:4;max-height:calc(100% - 120px);overflow:auto;max-width:calc(100% - 84px);background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 4px 20px #0005;padding:10px 12px;display:grid;gap:5px;font-size:14px}
 .keyp b{font-size:13px;color:var(--mut);margin-top:4px}.keyp .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#1a73e8;border:2px solid #fff;box-shadow:0 0 0 4px #1a73e833;vertical-align:middle;margin:0 10px 0 3px}
 .keyp .rk{display:flex;flex-wrap:wrap;gap:4px 10px}.keyb.al{background:#a3271b;color:#fff}
+.srch{background:var(--bg);border-radius:12px;box-shadow:0 6px 24px #0006;max-height:52vh;overflow:auto;display:grid}.sr{all:unset;display:grid;gap:1px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}.sr b{font-size:16px}.sr span{font-size:13px;color:var(--mut)}.sr.more b{color:var(--acc)}
 .packbar{position:fixed;left:10px;right:10px;top:calc(70px + env(safe-area-inset-top));z-index:39;display:flex;align-items:center;gap:8px;background:#2e7d32;color:#fff;border-radius:12px;padding:8px 8px 8px 12px;box-shadow:0 4px 16px #0006;font-size:14px}.packbar[hidden]{display:none}.packbar span{flex:1}.packbar button{border:0;border-radius:8px;padding:8px 12px;font:700 14px Barlow,sans-serif;background:#fff;color:#1b5e20;cursor:pointer}.packbar #packLater{background:#ffffff33;color:#fff}
 .pmode{margin-bottom:12px}.pmode .chip{box-shadow:none}
 .mdbody{display:grid;gap:12px}.mdday{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;display:grid;gap:8px}.mdday label{display:grid;gap:4px;font-weight:600;font-size:14px}
@@ -199,7 +200,8 @@ table.kv{width:100%;border-collapse:collapse;font-size:15px}table.kv th{text-ali
     <svg id="map" role="img" aria-label="Map of trails. Drag to pan, use the plus and minus buttons to zoom, tap a pin to preview a trail."></svg>
     </div>
     <div class="mtop">
-      <div class="sbar"><input id="fq" type="search" placeholder="Search trail, area or county" aria-label="Search trails"><button class="btn" id="fOpen">Filters <span class="badge" id="fBadge" hidden></span></button></div>
+      <div class="sbar"><input id="fq" type="search" enterkeyhint="search" placeholder="Search trails, trailheads, places" aria-label="Search trails, trailheads and places"><button class="btn" id="fOpen">Filters <span class="badge" id="fBadge" hidden></span></button></div>
+      <div class="srch" id="srch" hidden></div>
       <div class="chips hs" id="fr" aria-label="Difficulty"></div>
       <div class="gotob buildb" id="buildBar" hidden><span id="buildTxt"></span><div class="bbtns"><button id="buildUndo" aria-label="Undo last trail">↶ Undo</button><button id="buildSt">Set start</button><button id="buildEn">Set end</button><button id="buildSave" class="sv2">Save</button><button id="buildCan" aria-label="Stop building">✕</button></div></div>
       <div class="gotob" id="gotoBar" hidden><span id="gotoTxt"></span><button id="gotoX" aria-label="Stop navigating to this point">✕</button></div>
@@ -689,7 +691,8 @@ $("fs").innerHTML+=st.map(s=>`<option value="${s}">${esc(SN[s])}</option>`).join
 const rSel=new Set();
 $("fr").innerHTML=[1,2,3,4].map(r=>`<button class="chip" aria-pressed="false" data-r="${r}">${rIcon(r)}${RN[r]}</button>`).join("");
 $("fr").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=+b.dataset.r;rSel.has(r)?rSel.delete(r):rSel.add(r);b.setAttribute("aria-pressed",rSel.has(r));renderList(true)};
-["fq","fs","fd","fl","fo","fo2"].forEach(id=>{const f=()=>renderList(true);$(id).addEventListener("input",f);$(id).addEventListener("change",f)});
+$("fq").addEventListener("input",()=>renderList(false));
+["fs","fd","fl","fo","fo2"].forEach(id=>{const f=()=>renderList(true);$(id).addEventListener("input",f);$(id).addEventListener("change",f)});
 $("fOpen").onclick=()=>$("filtDlg").showModal();
 $("fShow").onclick=()=>$("filtDlg").close();
 $("filtDlg").addEventListener("click",e=>{if(e.target===$("filtDlg"))$("filtDlg").close()});
@@ -745,15 +748,16 @@ const cellKey=(i,j)=>"v3_"+i+"_"+j;
 // trail lines (motorized + hiking/biking/horse) with their tags, plus campgrounds, restrooms, boat ramps, fishing, picnic, trailheads, water, viewpoints
 function osmQuery(s,w,n,e){const b=`(${s},${w},${n},${e})`;
   return `[out:json][timeout:90];(way["highway"="track"]${b};way["4wd_only"="yes"]${b};way["highway"~"^(unclassified|tertiary)$"]["surface"~"unpaved|gravel|dirt|ground|rock|compacted|fine_gravel|sand|earth|mud"]${b};way["highway"~"^(path|bridleway)$"]${b};way["highway"="footway"]["name"]["footway"!~"sidewalk|crossing"]${b};way["highway"="cycleway"]["name"]${b};);out geom tags;
-(nwr["tourism"~"^(camp_site|caravan_site|picnic_site|viewpoint)$"]${b};nwr["amenity"="toilets"]${b};nwr["leisure"~"^(slipway|fishing)$"]${b};nwr["fishing"="yes"]${b};nwr["highway"="trailhead"]${b};node["amenity"="drinking_water"]${b};);out center tags;`}
+(nwr["tourism"~"^(camp_site|caravan_site|picnic_site|viewpoint)$"]${b};nwr["amenity"="toilets"]${b};nwr["leisure"~"^(slipway|fishing)$"]${b};nwr["fishing"="yes"]${b};nwr["highway"="trailhead"]${b};nwr["amenity"="parking"]["name"~"trail ?head|staging|OHV|ATV|UTV|off.?highway|4x4|jeep",i]${b};node["amenity"="drinking_water"]${b};);out center tags;`}
 const KEEP=/^(name|ref|highway|tracktype|surface|smoothness|4wd_only|access|motor_vehicle|motorcar|atv|motorcycle|ohv|bicycle|foot|horse|dog|width|maxwidth|seasonal|operator|sac_scale|mtb:scale|trail_visibility|description|note|website|oneway|maxweight|informal|incline|footway)(:conditional)?$|:conditional$/;
-const PKEEP=/^(name|operator|phone|contact:phone|website|contact:website|url|reservation|fee|charge|capacity|toilets|drinking_water|shower|power_supply|tents|caravans|backcountry|opening_hours|seasonal|description|note|access|ref|camp_site|boat|fishing|toilets:disposal|wheelchair|unisex|leisure|tourism|amenity|highway|email|contact:email|ele|group_only)$/;
+const PKEEP=/^(atv|motorcycle|ohv|motor_vehicle|parking|surface|name|operator|phone|contact:phone|website|contact:website|url|reservation|fee|charge|capacity|toilets|drinking_water|shower|power_supply|tents|caravans|backcountry|opening_hours|seasonal|description|note|access|ref|camp_site|boat|fishing|toilets:disposal|wheelchair|unisex|leisure|tourism|amenity|highway|email|contact:email|ele|group_only)$/;
 const pick=(t,re)=>{const o={};for(const k in t)if(re.test(k))o[k]=t[k];return o};
 const MOTOR=t=>/^(yes|designated|permissive)$/.test(t.motor_vehicle||t.atv||t.motorcycle||t.ohv||"");
 function wayClass(t){const h=t.highway;
   if(h==="path"||h==="bridleway"||h==="footway"||h==="cycleway")return MOTOR(t)?3:4;
   if(t["4wd_only"]==="yes"||/grade[45]/.test(t.tracktype||""))return 2;return h==="track"?0:1}
-function poiType(t){if(/^(camp_site|caravan_site)$/.test(t.tourism))return "camp";if(t.amenity==="toilets")return "wc";if(t.leisure==="slipway")return "ramp";
+function poiType(t){const nm=t.name||"",motor=/^(yes|designated|permissive)$/.test(t.ohv||t.atv||t.motorcycle||t.motor_vehicle||"")||/\b(OHV|ATV|UTV|off.?highway|motorcycle|4x4|jeep|staging)\b/i.test(nm);
+  if((t.highway==="trailhead"||t.amenity==="parking")&&motor)return "ohv";if(t.amenity==="parking"&&/trail ?head/i.test(nm))return "th";if(/^(camp_site|caravan_site)$/.test(t.tourism))return "camp";if(t.amenity==="toilets")return "wc";if(t.leisure==="slipway")return "ramp";
   if(t.leisure==="fishing"||t.fishing==="yes")return "fish";if(t.tourism==="picnic_site")return "picnic";if(t.highway==="trailhead")return "th";if(t.amenity==="drinking_water")return "water";if(t.tourism==="viewpoint")return "view";return null}
 function osmParse(j){const W=[],Pp=[];
   for(const e of j.elements||[]){const t=e.tags||{};
@@ -813,7 +817,7 @@ function osmLabels(x,X,Ym,items,free,C){if(!items)return;x.font="600 12px Barlow
     x.lineWidth=3.5;x.strokeStyle=C.ha;x.strokeText(it.n,px,py);x.fillStyle=it.c===4?"#1d6b2a":C.tx;if(C.tx!=="#3a312a")x.fillStyle=it.c===4?"#9ef0a8":C.tx;x.fillText(it.n,px,py)}x.textAlign="left"}
 
 // ---------- places: campgrounds, restrooms, boat ramps, fishing, picnic, trailheads, water, viewpoints ----------
-const PT={camp:["Campground","#2e7d32"],wc:["Restroom","#455a64"],ramp:["Boat ramp","#1565c0"],fish:["Fishing access","#00838f"],picnic:["Picnic area","#6d4c41"],th:["Trailhead","#212121"],water:["Drinking water","#0277bd"],view:["Viewpoint","#6a1b9a"]};
+const PT={ohv:["OHV trailhead / staging","#e65100"],camp:["Campground","#2e7d32"],wc:["Restroom","#455a64"],ramp:["Boat ramp","#1565c0"],fish:["Fishing access","#00838f"],picnic:["Picnic area","#6d4c41"],th:["Trailhead","#212121"],water:["Drinking water","#0277bd"],view:["Viewpoint","#6a1b9a"]};
 let POIVIS=[];
 function glyph(x,ty,cx,cy){x.strokeStyle="#fff";x.fillStyle="#fff";x.lineWidth=1.8;x.lineJoin="round";x.lineCap="round";x.beginPath();
   if(ty==="camp"){x.moveTo(cx-7,cy+6);x.lineTo(cx,cy-7);x.lineTo(cx+7,cy+6);x.closePath();x.stroke();x.beginPath();x.moveTo(cx,cy+6);x.lineTo(cx-2,cy+1);x.lineTo(cx+2,cy+1);x.closePath();x.fill()}
@@ -821,11 +825,12 @@ function glyph(x,ty,cx,cy){x.strokeStyle="#fff";x.fillStyle="#fff";x.lineWidth=1
   else if(ty==="ramp"){x.moveTo(cx-7,cy+5);x.lineTo(cx+7,cy-3);x.stroke();x.beginPath();x.moveTo(cx-7,cy+2);x.quadraticCurveTo(cx-4,cy-1,cx-1,cy+2);x.quadraticCurveTo(cx+2,cy+5,cx+5,cy+2);x.stroke()}
   else if(ty==="fish"){x.ellipse(cx-1,cy,5,3,0,0,7);x.fill();x.beginPath();x.moveTo(cx+3,cy);x.lineTo(cx+7,cy-3);x.lineTo(cx+7,cy+3);x.closePath();x.fill()}
   else if(ty==="picnic"){x.moveTo(cx-7,cy-3);x.lineTo(cx+7,cy-3);x.moveTo(cx-4,cy-3);x.lineTo(cx-6,cy+6);x.moveTo(cx+4,cy-3);x.lineTo(cx+6,cy+6);x.moveTo(cx-7,cy+2);x.lineTo(cx+7,cy+2);x.stroke()}
+  else if(ty==="ohv"){x.font="800 8px Barlow,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("OHV",cx,cy+.5)}
   else if(ty==="th"){x.font="700 10px Barlow,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("TH",cx,cy+.5)}
   else if(ty==="water"){x.moveTo(cx,cy-7);x.quadraticCurveTo(cx+6,cy,cx+5,cy+3);x.arc(cx,cy+3,5,0,Math.PI);x.quadraticCurveTo(cx-6,cy,cx,cy-7);x.fill()}
   else if(ty==="view"){x.ellipse(cx,cy,7,4,0,0,7);x.stroke();x.beginPath();x.arc(cx,cy,2,0,7);x.fill()}
   x.textAlign="left"}
-function drawPois(x,X,Ym,span,free,C){POIVIS=[];if(S.osm===false||S.pois===false||span>.35)return;const big=new Set(["camp","ramp","th"]);
+function drawPois(x,X,Ym,span,free,C){POIVIS=[];if(S.osm===false||S.pois===false||span>.35)return;const big=new Set(["camp","ramp","th","ohv"]);
   const vx0=VB.c,vx1=VB.d,vy0=VB.a,vy1=VB.b,list=[];
   for(const arr of POIS.values())for(const p of arr){if(p.lo<vx0||p.lo>vx1||p.m<vy0||p.m>vy1)continue;if(!big.has(p.ty)&&span>.12)continue;list.push(p)}
   list.sort((a,b)=>(big.has(b.ty)-big.has(a.ty))||((b.n?1:0)-(a.n?1:0)));const seen=new Set();
@@ -1105,7 +1110,7 @@ function drawMap(){cancelAnimationFrame(raf);raf=0;
     if(sel||(singles<=12&&span<7))lab+=`<text x="${c.x+14}" y="${c.y+4}" class="${sel?"sl":""}">${esc(t.n)}</text>`});
   let hm="";if(S.home){const x=X(S.home.lo),y=Y(S.home.la);if(x>-10&&x<W+10&&y>-10&&y<H+10)hm=`<g transform="translate(${x-9} ${y-9})"><path d="M1 9 9 1l8 8v8H1z" style="fill:var(--acc);stroke:#fff;stroke-width:2;stroke-linejoin:round"/></g>`}
   svg.innerHTML=`<style>#map .gr line{stroke:light-dark(#d4ccbd,#2c2620);stroke-width:1}#map .gr text{font:12px Barlow,sans-serif;fill:var(--mut)}#map .lb text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(#e9e3d6,#1d1915);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#map .lb text.sl{font-size:15px;font-weight:700}</style>
-  <g class="gr">${g}</g>${hm}${gotoSvg(X,Y)}${snowSvg(X,Y)}${geoSvg(X,Y)}${elmSvg(X,Y)}<g class="lb">${lab}</g>${pins}${wpSvg(X,Y)}${buildSvg(X,Y)}`;
+  <g class="gr">${g}</g>${hm}${gotoSvg(X,Y)}${srchSvg(X,Y)}${snowSvg(X,Y)}${geoSvg(X,Y)}${elmSvg(X,Y)}<g class="lb">${lab}</g>${pins}${wpSvg(X,Y)}${buildSvg(X,Y)}`;
   P.C=C;renderCards();renderPeek();osmEnsure();wxChip();updScale()}
 function queue(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawMap()})}
 function zoom(f,cx,cy){if(!VB||!P)return;const {k,s,W,H}=P;cx=cx??W/2;cy=cy??H/2;const lo=VB.c+cx/(k*s),la=VB.b-cy/s;
@@ -1139,7 +1144,7 @@ function ptrEnd(e,cancel){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId
   if(hit&&hit.dataset.w){const w=(S.wps||[]).find(x=>x.id===hit.dataset.w);if(w)wpOpen(w,false);return}
   if(!hit){if(BUILD){buildTap(p.x,p.y);return}
     const po=hitPoi(p.x,p.y);if(po){poiTap(po);return}const it=hitTrail(p.x,p.y);if(it){const q=screenToLL(p.x,p.y);LASTLL=[q.la,q.lo];trailTap(it);return}
-    if(SNOWPTS)SNOWPTS=null;if(SEL!=null||SELW||VIEWR){SEL=null;SELW=null;VIEWR=null;drawMap()}else queue();return}
+    if(SNOWPTS)SNOWPTS=null;if(SRCHM){SRCHM=null;queue()}if(SEL!=null||SELW||VIEWR){SEL=null;SELW=null;VIEWR=null;drawMap()}else queue();return}
   if(hit.dataset.t!=null){select(+hit.dataset.t,false);return}
   const c=P.C[+hit.dataset.c];if(c){fit(c.m.map(({t})=>[t.la,t.lo]));drawMap()}}
 mp.addEventListener("pointerup",e=>ptrEnd(e,false));
@@ -1226,6 +1231,7 @@ function renderPlan(){
   const inS=inSeason(t,new Date(y,mo-1,da));
   const multi=tot>16;
   $("pout").innerHTML=`<h3 style="font-size:28px">${t.custom?"":rIcon(t.r)} ${esc(t.n)}${t.custom?` <span class="small mut" style="font-family:Barlow">custom route · ${t.l} mi</span>`:""}</h3>
+  ${t.custom?`<div class="acts" style="margin:6px 0"><button class="btn" data-pfly="${t.id.slice(2)}">3D flyover</button><button class="btn" data-pview="${t.id.slice(2)}">View on map</button></div>`:""}
   <div class="big" style="margin-top:8px">${fmtH(tot)}</div><div class="mut">door to door · home around <b class="nowrap">${tf(home)}</b>${home.getDate()!==start.getDate()?" (next day)":""}</div>
   ${multi?`<p class="warn">Over 16 hours: plan this as a multi-day trip or camp near the trailhead.</p>`:""}
   ${late?`<p class="warn">You'd still be on trail after sunset. Leave earlier or cut the trail short.</p>`:""}
@@ -1533,7 +1539,7 @@ $("bkIn").addEventListener("change",async()=>{const f=$("bkIn").files[0];$("bkIn
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 try{if(!standalone&&!localStorage.getItem("otp-hint")){$("instHint").hidden=false}}catch(e){}
 $("instX").onclick=()=>{$("instHint").hidden=true;try{localStorage.setItem("otp-hint","1")}catch(e){}};
-const APPV="2026-12-17d";
+const APPV="2026-12-17f";
 if("serviceWorker" in navigator&&location.protocol==="https:"){const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;if(!S.active)location.reload();else{const b=$("updBar");if(b)b.hidden=false}});
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{})}
@@ -1678,7 +1684,7 @@ function groupOf(it){if(!it.n)return [it];const fam=it.c===4;const all=[];for(co
   while(q.length){const a=q.pop();for(const o of all)if(!seen.has(o)&&touch(a,o)){seen.add(o);q.push(o)}}
   // the same way can sit in two map cells: keep one copy of each
   const uniq=new Map();for(const o of seen)uniq.set(o.id??(o.f[0]+","+o.f[1]),o);return [...uniq.values()]}
-function drawSel(x,X,Ym){const L=[];if(SELW)L.push([SELW.items.map(o=>o.f),"#e91ec8"]);if(BUILD&&BUILD.legs.length){const lst=BUILD.legs[BUILD.legs.length-1];L.push([[toF32(lst.path.flatMap(p=>[p[1],p[0]]))],"#e91ec8"]);L.push([BUILD.f32||[],"#00b7ff"])}if(VIEWR)L.push([VIEWR.f32,"#00b7ff"]);
+function drawSel(x,X,Ym){const L=[];if(SELW)L.push([SELW.items.map(o=>o.f),"#e91ec8"]);if(BUILD&&BUILD.legs.length){const lst=BUILD.legs[BUILD.legs.length-1];L.push([lst.fs||[toF32(lst.path.flatMap(p=>[p[1],p[0]]))],"#e91ec8"]);L.push([BUILD.f32||[],"#00b7ff"])}if(VIEWR)L.push([VIEWR.f32,"#00b7ff"]);
   const a=S.active;if(a&&a.rid){const r=(S.routes||[]).find(q=>q.id===a.rid);if(r)L.push([r.segs.map(s=>toF32(s.c)),"#ff6a13"])}
   x.lineJoin="round";x.lineCap="round";x.setLineDash([]);
   for(const [fs,col] of L){const path=()=>{x.beginPath();for(const f of fs)for(let i=0;i<f.length;i+=2){const sx=X(f[i]),sy=Ym(f[i+1]);i?x.lineTo(sx,sy):x.moveTo(sx,sy)}};
@@ -1756,32 +1762,72 @@ function poiTap(p){const t=p.tg||{},nm=p.n||PT[p.ty][0];const web=t.website||t["
   $("poPin").onclick=()=>{$("tiDlg").close();wpOpen({la:p.la,lo:p.lo,n:nm,ty:p.ty==="camp"?"camp":p.ty==="th"?"trailhead":p.ty==="water"?"water":p.ty==="view"?"view":"other",note:[t.operator,ph,web].filter(Boolean).join(" · ")},true)}}
 
 // ---------- custom route builder ----------
-// ---------- custom route builder: trails join at junctions, start and end can be set by tapping ----------
+// ---------- custom route builder: each trail is a little road network; the route follows it from junction to junction ----------
 let BUILD=null,VIEWR=null,LASTLL=null;
 if(!Array.isArray(S.routes))S.routes=[];
-// a leg is one trail: its full line (path, [[lat,lon]]) and the stretch we use, from index i0 to i1 (either direction)
 const nearIdx=(path,ll)=>{let bi=0,bd=1e9;path.forEach((p,i)=>{const d=hav(p[0],p[1],ll[0],ll[1]);if(d<bd){bd=d;bi=i}});return [bi,bd]};
 const legPts=l=>l.i0<=l.i1?l.path.slice(l.i0,l.i1+1):l.path.slice(l.i1,l.i0+1).reverse();
-function junction(A,B){let best=[0,0,1e9];const sa=Math.max(1,Math.floor(A.length/400)),sb=Math.max(1,Math.floor(B.length/400));
-  for(let i=0;i<A.length;i+=sa)for(let j=0;j<B.length;j+=sb){const d=hav(A[i][0],A[i][1],B[j][0],B[j][1]);if(d<best[2])best=[i,j,d]}
-  // refine around the best pair at full resolution
-  const [ci,cj]=best;for(let i=Math.max(0,ci-sa);i<=Math.min(A.length-1,ci+sa);i++)for(let j=Math.max(0,cj-sb);j<=Math.min(B.length-1,cj+sb);j++){const d=hav(A[i][0],A[i][1],B[j][0],B[j][1]);if(d<best[2])best=[i,j,d]}
+// graph of one trail: nodes are the trail's points; pieces that touch are linked, small gaps (< 0.3 mi) between separate pieces are bridged
+function tGraph(items){const idx=new Map(),N=[],A=[],way=[];
+  const id=(p,w)=>{const k=Math.round(p[0]*1e5)+","+Math.round(p[1]*1e5);let i=idx.get(k);if(i==null){i=N.length;idx.set(k,i);N.push(p);A.push([]);way.push(w)}return i};
+  const link=(a,b,w)=>{if(a===b||A[a].some(e=>e[0]===b))return;A[a].push([b,w]);A[b].push([a,w])};
+  items.forEach((o,w)=>{const g=segLL(o.f);let pr=-1;for(const p of g){const i=id(p,w);if(pr>=0)link(pr,i,hav(N[pr][0],N[pr][1],p[0],p[1]));pr=i}});
+  const C=.002,cell=p=>Math.floor(p[0]/C)+":"+Math.floor(p[1]/C),grid=new Map();N.forEach((p,i)=>{const k=cell(p);(grid.get(k)||grid.set(k,[]).get(k)).push(i)});
+  const near=(i,r,ok)=>{const p=N[i],cy=Math.floor(p[0]/C),cx=Math.floor(p[1]/C),R=Math.ceil(r/(C*55))+1;let best=[-1,r];
+    for(let y=cy-R;y<=cy+R;y++)for(let x=cx-R;x<=cx+R;x++)for(const j of grid.get(y+":"+x)||[]){if(!ok(j))continue;const d=hav(p[0],p[1],N[j][0],N[j][1]);if(d<best[1])best=[j,d]}return best};
+  // dead ends that sit on another piece without sharing a point (about 30 m)
+  const leaves=N.map((_,i)=>i).filter(i=>A[i].length<=1);
+  for(const i of leaves){const [j,d]=near(i,.02,j=>j!==i&&way[j]!==way[i]);if(j>=0)link(i,j,d)}
+  // separate pieces: join the closest dead ends, shortest gaps first, only if under 0.3 mi
+  const par=N.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));N.forEach((_,i)=>A[i].forEach(e=>{par[f(i)]=f(e[0])}));
+  const cand=[];for(const i of leaves){const [j,d]=near(i,.3,j=>f(j)!==f(i));if(j>=0)cand.push([d,i,j])}
+  cand.sort((a,b)=>a[0]-b[0]);for(const [d,i,j] of cand)if(f(i)!==f(j)){par[f(i)]=f(j);link(i,j,d)}
+  return {N,A,near:(ll,r)=>{let best=[-1,r||1e9];N.forEach((p,i)=>{const d=hav(p[0],p[1],ll[0],ll[1]);if(d<best[1])best=[i,d]});return best[0]}}}
+function dijk(G,src){const n=G.N.length,D=new Float64Array(n).fill(Infinity),Pv=new Int32Array(n).fill(-1),order=[];D[src]=0;const h=[[0,src]];
+  const push=x=>{h.push(x);let i=h.length-1;while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}};
+  const pop=()=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let m=i;if(a<h.length&&h[a][0]<h[m][0])m=a;if(b<h.length&&h[b][0]<h[m][0])m=b;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
+  while(h.length){const [d,u]=pop();if(d>D[u])continue;order.push(u);for(const [v,w] of G.A[u])if(d+w<D[v]){D[v]=d+w;Pv[v]=u;push([D[v],v])}}
+  return {D,Pv,order}}
+const nodePath=(R,t)=>{const s=[];for(let v=t;v>=0;v=R.Pv[v])s.push(v);return s.reverse()};
+// from a node, through the tapped point, on to the far end of that branch
+function through(G,from,tapN){const R=dijk(G,from);if(!isFinite(R.D[tapN])){// tapped piece isn't connected: go to the reachable point closest to the tap
+    const t=G.N[tapN];let bi=from,bd=1e9;for(const v of R.order){const d=hav(t[0],t[1],G.N[v][0],G.N[v][1]);if(d<bd){bd=d;bi=v}}tapN=bi}
+  const fl=new Uint8Array(G.N.length);fl[tapN]=1;let far=tapN;for(const v of R.order){if(R.Pv[v]>=0&&fl[R.Pv[v]])fl[v]=1;if(fl[v]&&R.D[v]>R.D[far])far=v}
+  if(far===from)for(const v of R.order)if(R.D[v]>R.D[far])far=v;
+  return nodePath(R,far)}
+function setLegNodes(l,ns){l.ns=ns;l.path=ns.map(i=>l.G.N[i]);l.i0=0;l.i1=l.path.length-1}
+function legOf(it,tapLL){const items=groupOf(it),G=tGraph(items),tapN=G.near(tapLL||G.N[0]);
+  const l={n:it.n||"Unnamed track",G,fs:items.map(o=>o.f),tapN,key:it.n?"n:"+it.n:"id:"+it.id};
+  // on its own: from the far end, through where you tapped, to the other end
+  const R=dijk(G,tapN);let a=tapN;for(const v of R.order)if(R.D[v]>R.D[a])a=v;setLegNodes(l,through(G,a,tapN));return l}
+// closest meeting point of two trails; where they cross more than once, the one nearest your tap
+function meet(G1,G2,tapLL){const C=.001,grid=new Map();G2.N.forEach((p,i)=>{const k=Math.floor(p[0]/C)+":"+Math.floor(p[1]/C);(grid.get(k)||grid.set(k,[]).get(k)).push(i)});
+  let best=null;G1.N.forEach((p,i)=>{const cy=Math.floor(p[0]/C),cx=Math.floor(p[1]/C);for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const j of grid.get(y+":"+x)||[]){
+    const d=hav(p[0],p[1],G2.N[j][0],G2.N[j][1]);if(d>.03)continue;const s=d*20+(tapLL?hav(p[0],p[1],tapLL[0],tapLL[1]):0);if(!best||s<best[3])best=[i,j,d,s]}});
+  if(best)return best;
+  const sa=Math.max(1,Math.floor(G1.N.length/500)),sb=Math.max(1,Math.floor(G2.N.length/500));best=[0,0,1e9];
+  for(let i=0;i<G1.N.length;i+=sa)for(let j=0;j<G2.N.length;j+=sb){const d=hav(G1.N[i][0],G1.N[i][1],G2.N[j][0],G2.N[j][1]);if(d<best[2])best=[i,j,d]}
+  const [ci,cj]=best;for(let i=Math.max(0,ci-sa);i<=Math.min(G1.N.length-1,ci+sa);i++)for(let j=Math.max(0,cj-sb);j<=Math.min(G2.N.length-1,cj+sb);j++){const d=hav(G1.N[i][0],G1.N[i][1],G2.N[j][0],G2.N[j][1]);if(d<best[2])best=[i,j,d]}
   return best}
-function legOf(it,tapLL){const items=groupOf(it),path=chainSegs(items.map(o=>segLL(o.f)));return {n:it.n||"Unnamed track",path,i0:0,i1:path.length-1,tap:tapLL?nearIdx(path,tapLL)[0]:Math.floor(path.length/2),key:it.n?"n:"+it.n:"id:"+it.id}}
-function buildStart(){BUILD={legs:[],mode:null};SELW=null;$("buildBar").hidden=false;buildUI();geoMsg("Tap a trail to start. Tap the next trail and the route joins it where they meet.")}
-function buildAdd(it,tapLL){const L=BUILD.legs,leg=legOf(it,tapLL);
-  if(!L.length){L.push(leg);buildUI();queue();return}
+function buildStart(){BUILD={legs:[],mode:null};SELW=null;$("buildBar").hidden=false;buildUI();geoMsg("Tap a trail to start. Tap the next trail and the route follows the first one to where they meet.")}
+const snapLeg=l=>({ns:l.ns,i0:l.i0,i1:l.i1,startSet:l.startSet});
+function buildAdd(it,tapLL){const L=BUILD.legs;
   const last=L[L.length-1];
-  if(last.key===leg.key){// tapping the same trail again moves the end point there
-    last.i1=nearIdx(last.path,tapLL)[0];buildUI();queue();return}
-  if(L.some(l=>l.key===leg.key)){geoMsg("That trail is already earlier in the route. Use ↶ to go back.");return}
-  const [ia,ib,d]=junction(last.path,leg.path);
-  leg.prevI1=last.i1;leg.prevI0=last.i0;
-  // the trail we're leaving: keep the side we came from, up to the junction
-  if(L.length===1&&!last.startSet){const tap=last.tap;last.i0=tap<=ia?0:last.path.length-1;if(last.i0===ia)last.i0=ia>last.path.length/2?0:last.path.length-1}
-  last.i1=ia;
-  // the new trail: from the junction toward where you tapped it
-  leg.i0=ib;const t=leg.tap;leg.i1=t>ib?leg.path.length-1:t<ib?0:(ib>leg.path.length/2?0:leg.path.length-1);
+  if(last&&last.key===(it.n?"n:"+it.n:"id:"+it.id)){// same trail again: the route now ends where you tapped
+    const [i,d]=nearIdx(legPts(last),tapLL);
+    if(d<.03){const ip=last.i0<=last.i1?last.i0+i:last.i0-i;last.i1=ip}
+    else{const from=last.ns[last.i0];const R=dijk(last.G,from),t=last.G.near(tapLL);if(isFinite(R.D[t])){setLegNodes(last,nodePath(R,t))}}
+    buildUI();queue();return}
+  const leg=legOf(it,tapLL);
+  if(!L.length){L.push(leg);buildUI();queue();return}
+  if(L.some(l=>l.key===leg.key)){geoMsg("That trail is already earlier in the route. Use Undo to go back.");return}
+  const [ia,ib,d]=meet(last.G,leg.G,tapLL);
+  leg.prev=snapLeg(last);
+  // the trail we're leaving: follow it from where we joined it (or the start) to the meeting point
+  if(L.length===1&&!last.startSet){const ns=through(last.G,ia,last.tapN).reverse();setLegNodes(last,ns)}
+  else{const from=last.ns[last.i0],R=dijk(last.G,from);const ns=isFinite(R.D[ia])?nodePath(R,ia):last.ns.slice(last.i0);const st=last.startSet;setLegNodes(last,ns);last.startSet=st}
+  // the new trail: from the meeting point, through where you tapped, to the end of that branch
+  setLegNodes(leg,through(leg.G,ib,leg.tapN));
   leg.gap=d>.1?d:0;L.push(leg);
   if(leg.gap)geoMsg(`Those trails don't meet (closest ${fmtMi(d)} apart). They're joined with a straight dashed line.`);else setNote();
   buildUI();queue()}
@@ -1794,23 +1840,27 @@ function buildTap(sx,sy){const it=hitTrail(sx,sy);const ll=screenToLL(sx,sy),tap
 const legMi=l=>lenLL(legPts(l));
 function buildUI(){if(!BUILD){$("buildBar").hidden=true;return}const L=BUILD.legs,mi=L.reduce((s,l)=>s+legMi(l)+(l.gap||0),0);
   BUILD.f32=L.map(l=>toF32(legPts(l).flatMap(p=>[p[1],p[0]])));
-  $("buildTxt").innerHTML=BUILD.mode?`<b>Tap the route to set the ${BUILD.mode} point</b>`:`<b>Route</b> · ${mi.toFixed(1)} mi${L.length?`<br><span class="small">${esc(L.map(l=>l.n).slice(-3).join(" → "))}${L.length>3?" (+"+(L.length-3)+")":""}</span>`:"<br><span class=small>Tap a trail to start</span>"}`;
+  const nm=L.map(l=>l.n),show=nm.length>4?[nm[0],"…",...nm.slice(-2)]:nm;
+  $("buildTxt").innerHTML=BUILD.mode?`<b>Tap the route to set the ${BUILD.mode} point</b>`:`<b>Route</b> · ${mi.toFixed(1)} mi${L.length?` · ${L.length} trail${L.length>1?"s":""}<br><span class="small">${esc(show.join(" → "))}</span>`:"<br><span class=small>Tap a trail to start</span>"}`;
   $("buildUndo").disabled=!L.length;$("buildSave").disabled=!L.length;$("buildSt").disabled=!L.length;$("buildEn").disabled=!L.length;
   $("buildSt").classList.toggle("on",BUILD.mode==="start");$("buildEn").classList.toggle("on",BUILD.mode==="end")}
 $("buildSt").onclick=()=>{if(BUILD){BUILD.mode=BUILD.mode==="start"?null:"start";buildUI()}};
 $("buildEn").onclick=()=>{if(BUILD){BUILD.mode=BUILD.mode==="end"?null:"end";buildUI()}};
-$("buildUndo").onclick=()=>{if(!BUILD||!BUILD.legs.length)return;const l=BUILD.legs.pop(),prev=BUILD.legs[BUILD.legs.length-1];if(prev&&l.prevI1!=null){prev.i1=l.prevI1;prev.i0=l.prevI0}buildUI();queue()};
+$("buildUndo").onclick=()=>{if(!BUILD||!BUILD.legs.length)return;const l=BUILD.legs.pop(),prev=BUILD.legs[BUILD.legs.length-1];
+  if(prev&&l.prev){setLegNodes(prev,l.prev.ns);prev.i0=l.prev.i0;prev.i1=l.prev.i1;prev.startSet=l.prev.startSet}buildUI();queue()};
 $("buildCan").onclick=()=>{BUILD=null;buildUI();setNote();queue()};
 $("buildSave").onclick=()=>{if(!BUILD||!BUILD.legs.length)return;const names=[...new Set(BUILD.legs.map(l=>l.n))];
   $("rtName").value=names.length>1?names[0]+" to "+names[names.length-1]:names[0]||"My route";$("rtDlg").showModal();setTimeout(()=>$("rtName").select(),50)};
 $("rtForm").addEventListener("submit",e=>{e.preventDefault();const L=BUILD.legs;
-  // one continuous line, with a connector wherever two trails don't quite meet
   const segs=[];L.forEach((l,k)=>{const pts=legPts(l);if(k&&l.gap){const a=legPts(L[k-1]).slice(-1)[0];segs.push({n:"connector",c:[a[1],a[0],pts[0][1],pts[0][0]]})}segs.push({n:l.n,c:pts.flatMap(p=>[+p[1].toFixed(5),+p[0].toFixed(5)])})});
-  const r=saveRouteFrom($("rtName").value.trim()||"My route",segs,false);BUILD=null;buildUI();$("rtDlg").close();renderRoutes();setNote();viewRoute(r.id)});
+  const r=saveRouteFrom($("rtName").value.trim()||"My route",segs,false);r.ordered=true;save();BUILD=null;buildUI();$("rtDlg").close();renderRoutes();setNote();viewRoute(r.id)});
 $("rtCan").onclick=()=>$("rtDlg").close();
 function buildSvg(X,Y){if(!BUILD||!BUILD.legs.length)return "";const L=BUILD.legs,a=legPts(L[0])[0],z=legPts(L[L.length-1]).slice(-1)[0];
   return `<circle cx="${X(a[1])}" cy="${Y(a[0])}" r="9" style="fill:#2e9d4f;stroke:#fff;stroke-width:3"/><text x="${X(a[1])}" y="${Y(a[0])+4}" text-anchor="middle" style="fill:#fff;font:700 10px Barlow,sans-serif">S</text>
   <circle cx="${X(z[1])}" cy="${Y(z[0])}" r="9" style="fill:#c0392b;stroke:#fff;stroke-width:3"/><text x="${X(z[1])}" y="${Y(z[0])+4}" text-anchor="middle" style="fill:#fff;font:700 10px Barlow,sans-serif">E</text>`}
+// a saved route as one line in driving order (builder routes are saved in order; older lookups get chained)
+function routePath(r){const S2=routeSegsLL(r);if(r.ordered)return S2.flat();
+  for(let k=1;k<S2.length;k++){const a=S2[k-1][S2[k-1].length-1],b=S2[k][0];if(hav(a[0],a[1],b[0],b[1])>.12)return chainSegs(S2)}return S2.flat()}
 
 function saveRouteFrom(name,items,temp){const segs=items.map(o=>({n:o.n,c:o.c&&o.c.length?o.c:fromF32(o.f)}));const mi=segs.reduce((s,q)=>{const g=[];for(let i=0;i<q.c.length;i+=2)g.push([q.c[i+1],q.c[i]]);return s+lenLL(g)},0);
   const r={id:"r"+Date.now().toString(36),name,segs,mi,created:Date.now(),temp:!!temp};S.routes=(S.routes||[]).filter(x=>!(x.temp&&temp));S.routes.push(r);save();return r}
@@ -1833,7 +1883,7 @@ function renderRoutes(){if(typeof refreshPlanOpts==="function")try{refreshPlanOp
 let rdArm={id:null,t:0};
 $("rtList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,id=d.rv||d.rs||d.rf||d.re||d.rg||d.rd||d.rn||d.rp,r=(S.routes||[]).find(x=>x.id===id);if(!r)return;
   if(d.rp){$("pt").value="r:"+id;S.plan.t="r:"+id;save();setPMode("day");location.hash="#plan";return}
-  if(d.rv)viewRoute(id);if(d.rs)startRoute(id);if(d.rf)flyover(chainSegs(routeSegsLL(r)),r.name);if(d.re)elevPath(r.name,chainSegs(routeSegsLL(r)),r);if(d.rn){viewRoute(id);snowCheck(chainSegs(routeSegsLL(r)),r.name)}
+  if(d.rv)viewRoute(id);if(d.rs)startRoute(id);if(d.rf)flyover(routePath(r),r.name);if(d.re)elevPath(r.name,routePath(r),r);if(d.rn){viewRoute(id);snowCheck(routePath(r),r.name)}
   if(d.rg)shareFile(r.name.replace(/[^\w\- ]+/g,"")+".gpx",gpxOf(r.name,routeSegsLL(r),false),"application/gpx+xml");
   if(d.rd){if(rdArm.id!==id||Date.now()-rdArm.t>3000){rdArm={id,t:Date.now()};b.textContent="Tap again";return}S.routes=S.routes.filter(x=>x.id!==id);if(VIEWR&&VIEWR.id===id)VIEWR=null;save();renderRoutes();queue()}});
 
@@ -2005,7 +2055,7 @@ function renderMulti(){const T=curTrip(),el=$("mdBody");
     ${!d.camp&&i<T.days.length-1?`<div class="small warn">Pick a camp for tonight. Tap a campground on the map and use “Save as pin”.</div>`:""}
     <div class="small" id="mdwx${i}"></div>
     <label>Notes<input data-mdn="${i}" value="${esc(d.notes||"")}" placeholder="Permits, meet-up spot, gas stop…"></label>
-    ${r.t?`<div class="acts"><button class="btn" data-mdgo="${i}">View on map</button><button class="btn pri" data-mdst="${i}">Start day ${i+1}</button></div>`:""}</div>`}).join("")}
+    ${r.t?`<div class="acts"><button class="btn" data-mdgo="${i}">View on map</button>${d.v&&d.v.startsWith("r:")?`<button class="btn" data-mdfly="${i}">3D flyover</button>`:""}<button class="btn pri" data-mdst="${i}">Start day ${i+1}</button></div>`:""}</div>`}).join("")}
   <div class="acts"><button class="btn" id="mdAdd">Add a day</button><button class="btn pri" id="mdShare">Copy trip plan for family</button><a class="btn" href="#fire">Fire restrictions</a></div>
   <div class="small" id="mdMsg" aria-live="polite"></div>
   <p class="small mut">Drive times use straight-line distance × 1.35 at your Timing settings on the Day trip page; mountain roads often take longer. Plan fuel stops: this app doesn't know where stations are.</p>`;
@@ -2013,6 +2063,7 @@ function renderMulti(){const T=curTrip(),el=$("mdBody");
   // weather for days in the next week
   R.forEach(async(r,i)=>{if(!r.t)return;const days=(r.date-new Date())/864e5;if(days>7||days<-1)return;const o=await wxFetch(r.t.la,r.t.lo);const box=$("mdwx"+i);if(!box||!o||!o.days)return;
     const ds=o.days.filter(x=>x.t.slice(0,10)===iso(r.date));if(ds.length)box.innerHTML=ds.map(x=>`${wxIcon(x.s)} ${esc(x.n)}: ${x.temp}°${x.pop!=null?", "+x.pop+"% precip":""} · ${esc(x.s)}`).join("<br>")})}
+$("pout").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=(S.routes||[]).find(x=>x.id===(b.dataset.pfly||b.dataset.pview));if(!r)return;if(b.dataset.pfly)flyover(routePath(r),r.name);else viewRoute(r.id)});
 $("mdSel").onchange=()=>{S.tripSel=$("mdSel").value;save();renderMulti()};
 $("mdNew").onclick=newTrip;
 $("mdDel").onclick=()=>{const T=curTrip();if(!T)return;if($("mdDel").dataset.arm!=="1"){$("mdDel").dataset.arm="1";$("mdDel").textContent="Tap again";setTimeout(()=>{$("mdDel").dataset.arm="";$("mdDel").textContent="Delete"},3000);return}
@@ -2024,6 +2075,7 @@ $("mdBody").addEventListener("click",e=>{const T=curTrip();if(!T)return;const b=
   if(b.id==="mdAdd"){const last=T.days[T.days.length-1];if(last.camp==="home")last.camp=null;T.days.push({v:"",camp:"home",notes:""});save();renderMulti()}
   if(d.mdrm!=null){T.days.splice(+d.mdrm,1);if(T.days.length)T.days[T.days.length-1].camp=T.days[T.days.length-1].camp||"home";save();renderMulti()}
   if(d.mdgo!=null){const v=T.days[+d.mdgo].v;if(v.startsWith("r:"))viewRoute(v.slice(2));else{location.hash="#trails";setTimeout(()=>select(+v,true),80)}}
+  if(d.mdfly!=null){const r=(S.routes||[]).find(x=>"r:"+x.id===T.days[+d.mdfly].v);if(r)flyover(routePath(r),r.name)}
   if(d.mdst!=null){const v=T.days[+d.mdst].v;if(v.startsWith("r:"))startRoute(v.slice(2));else startTrail(+v)}
   if(b.id==="mdShare")shareTripText(T)});
 async function shareTripText(T){const R=dayCalc(T),V=S.veh;const ll=p=>p.la.toFixed(4)+", "+p.lo.toFixed(4);
@@ -2103,6 +2155,49 @@ $("packGo").onclick=()=>{const st=$("packBar").dataset.st;$("packBar").hidden=tr
 $("packLater").onclick=()=>{const st=$("packBar").dataset.st,P=getPacks();if(P[st]){P[st].snooze=Date.now();putPacks(P)}$("packBar").hidden=true};
 setTimeout(packNag,5000);window.addEventListener("online",()=>setTimeout(packNag,3000));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(packNag,3000)});
+
+// ---------- search: built-in trails, trails & places on this phone, then anywhere (OpenStreetMap) ----------
+let srchT=0,srchSeq=0,SRCHM=null;
+const normQ=s=>s.toLowerCase().replace(/[’']/g,"").replace(/\s+/g," ").trim();
+function srchShow(items,q,note){const el=$("srch");if(!q){el.hidden=true;return}
+  el.innerHTML=items.map((r,i)=>`<button class="sr" data-sr="${i}"><b>${esc(r.name)}</b><span>${esc(r.sub)}</span></button>`).join("")+
+   (note?`<div class="small mut" style="padding:8px 12px">${esc(note)}</div>`:"")+
+   `<button class="sr more" data-srall="1"><b>Search everywhere for “${esc(q)}”</b><span>${navigator.onLine?"Places, landmarks and trailheads from OpenStreetMap":"Needs signal"}</span></button>`;
+  el.hidden=false;el._items=items}
+function distTxt(la,lo){const c=GEO.pos||(S.home?{la:S.home.la,lo:S.home.lo}:null);return c?" · "+fmtMi(hav(c.la,c.lo,la,lo))+" away":""}
+function localHits(q){const nq=normQ(q),out=[],seen=new Set();
+  trails.forEach(t=>{if(normQ(t.n).includes(nq))out.push({kind:"builtin",name:t.n,sub:"Featured trail · "+RN[t.r]+" · "+SN[t.s]+distTxt(t.la,t.lo),id:t.id,la:t.la,lo:t.lo})});
+  for(const arr of POIS.values())for(const p of arr){if(!p.n||seen.has(p.id)||!normQ(p.n).includes(nq))continue;seen.add(p.id);out.push({kind:"place",name:p.n,sub:PT[p.ty][0]+distTxt(p.la,p.lo),la:p.la,lo:p.lo,p})}
+  for(const arr of OSM.values())for(const it of arr){if(!it.n||!normQ(it.n).includes(nq))continue;const k="t:"+it.n;if(seen.has(k))continue;seen.add(k);
+    const la=IM(it.f[1]),lo=it.f[0];out.push({kind:"trail",name:it.n,sub:(it.c===4?"Hiking / bike trail":"Off-road route")+distTxt(la,lo),la,lo,id:it.id})}
+  return out}
+// also look through whole states saved on the phone (not yet loaded on the map)
+function savedHits(q,cb){const nq=normQ(q),out=[],seen=new Set();idb().then(d=>{const st=d.transaction("osm").objectStore("osm"),cur=st.openCursor();
+  cur.onsuccess=()=>{const c=cur.result;if(!c||out.length>=40){cb(out);return}const v=c.value&&c.value.d;
+    if(v&&!Array.isArray(v)){for(const p of v.p||[]){const [ty,la,lo,n,,id]=p;if(n&&!seen.has(id)&&normQ(n).includes(nq)){seen.add(id);out.push({kind:"place",name:n,sub:(PT[ty]||["Place"])[0]+distTxt(la,lo),la,lo,pid:id,ty,raw:p})}}
+      for(const w of v.w||[]){const [n,cl,a,,,id]=w;if(n&&!seen.has("t:"+n)&&normQ(n).includes(nq)){seen.add("t:"+n);out.push({kind:"trail",name:n,sub:(cl===4?"Hiking / bike trail":"Off-road route")+" (saved)"+distTxt(a[1],a[0]),la:a[1],lo:a[0],id})}}}
+    c.continue()};cur.onerror=()=>cb(out)}).catch(()=>cb(out))}
+function srchRun(q,all){const my=++srchSeq;q=q.trim();if(q.length<2){srchShow([],"");return}
+  let items=localHits(q);const rank=r=>(normQ(r.name).startsWith(normQ(q))?0:1);items.sort((a,b)=>rank(a)-rank(b));srchShow(items.slice(0,25),q,items.length?"":"Looking through saved areas…");
+  savedHits(q,more=>{if(my!==srchSeq)return;const have=new Set(items.map(r=>r.kind+(r.name)));more.forEach(r=>{if(!have.has(r.kind+r.name))items.push(r)});srchShow(items.slice(0,30),q,items.length?"":"Nothing on this phone matches yet.");if(all)srchGeo(q,items,my)});}
+async function srchGeo(q,items,my){if(!navigator.onLine){srchShow(items,q,"Search everywhere needs signal.");return}srchShow(items,q,"Searching OpenStreetMap…");
+  const vb=VB?`&viewbox=${(VB.c-3).toFixed(2)},${IM(VB.b+3).toFixed(2)},${(VB.d+3).toFixed(2)},${IM(VB.a-3).toFixed(2)}`:"";
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&countrycodes=us${vb}&q=${enc(q)}`,{headers:{Accept:"application/json"}});const j=await r.json();if(my!==srchSeq)return;
+    const geo=j.map(g=>({kind:"geo",name:(g.name||g.display_name.split(",")[0]),sub:(g.type||"place").replace(/_/g," ")+" · "+g.display_name.split(",").slice(1,4).join(",").trim()+distTxt(+g.lat,+g.lon),la:+g.lat,lo:+g.lon,bb:g.boundingbox&&g.boundingbox.map(Number)}));
+    srchShow(items.concat(geo),q,geo.length?"":"OpenStreetMap found nothing by that name.")}catch(e){srchShow(items,q,"Couldn't reach the place search. Try again.")}}
+function goLL(la,lo,span){const r=P?P.W/P.H:1,c=M(la),h=span||.035;VB={a:c-h*.7,b:c+h*.3,c:lo-h/2*r,d:lo+h/2*r};GEO.follow=false;if(location.hash!=="#trails"&&location.hash!=="")location.hash="#trails";drawMap()}
+$("fq").addEventListener("input",()=>{clearTimeout(srchT);srchT=setTimeout(()=>srchRun($("fq").value,false),300)});
+$("fq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(srchT);srchRun($("fq").value,true);$("fq").blur()}});
+$("srch").addEventListener("click",async e=>{if(e.target.closest("[data-srall]")){srchRun($("fq").value,true);return}const b=e.target.closest("[data-sr]");if(!b)return;const r=$("srch")._items[+b.dataset.sr];$("srch").hidden=true;$("fq").blur();
+  if(r.kind==="builtin"){$("fq").value="";renderList(true);select(r.id,true);return}
+  SRCHM={la:r.la,lo:r.lo,n:r.name};$("fq").value="";renderList(false);
+  if(r.kind==="geo"&&r.bb){const [s,n,w,e2]=r.bb;fit([[s,w],[n,e2]]);if(n-s<.02)goLL(r.la,r.lo,.035);else drawMap()}else goLL(r.la,r.lo);
+  // make sure trails and places there are loaded, then open the card
+  await osmFetchCells(osmCells(VB.a,VB.b,VB.c,VB.d).slice(0,16));drawMap();
+  if(r.kind==="place"){let p=r.p;if(!p)for(const arr of POIS.values())for(const q of arr)if(q.id===r.pid)p=q;if(p){SRCHM=null;poiTap(p)}}
+  if(r.kind==="trail"){let it=null;for(const arr of OSM.values())for(const o of arr)if(o.id===r.id||(!it&&o.n===r.name&&hav(IM(o.f[1]),o.f[0],r.la,r.lo)<5))it=o;if(it){SRCHM=null;const q2=[r.la,r.lo];LASTLL=q2;trailTap(it)}}});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#srch")&&!e.target.closest(".sbar"))$("srch").hidden=true});
+function srchSvg(X,Y){if(!SRCHM)return "";const x=X(SRCHM.lo),y=Y(SRCHM.la);return `<g transform="translate(${x} ${y})"><path d="M0 0C-4-8-12-12-12-21a12 12 0 0 1 24 0c0 9-8 13-12 21z" style="fill:#e91ec8;stroke:#fff;stroke-width:2.5"/><circle cy="-21" r="4.5" style="fill:#fff"/></g><text x="${x+15}" y="${y-18}" style="font:700 13px Barlow,sans-serif;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:3.5px">${esc(SRCHM.n)}</text>`}
 
 // ---------- routing ----------
 const V=["trails","plan","log","fire","sos"];let routed=false;
