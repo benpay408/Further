@@ -80,6 +80,8 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:16px 16
   <h2>Your home</h2>
   <label>Street address <span class="mut small" style="font-weight:400">used for exact Google Maps directions</span><input id="hAddr" autocomplete="street-address" placeholder="123 Main St, Denver, CO"></label>
   <label>ZIP code <span class="mut small" style="font-weight:400">used for distance estimates in the app</span><input id="hZip" inputmode="numeric" maxlength="5" placeholder="80202" required></label>
+  <div class="small mut">Where the home pin goes:</div>
+  <div class="acts" style="margin:4px 0 8px"><button type="button" class="btn" id="hHere">Use my current location</button><button type="button" class="btn" id="hPick">Pick on map</button></div>
   <div id="hMsg" class="small mut"></div>
   <div class="row"><button type="button" class="btn" id="hCancel">Cancel</button><button class="btn pri">Save home</button></div>
 </form></dialog>
@@ -688,9 +690,25 @@ function gmaps(t){const dest=t.la+","+t.lo;const o=S.home?(S.home.addr||S.home.z
 function homeLabel(){$("homeLbl").textContent=S.home?((S.home.city?S.home.city+", "+S.home.st:S.home.zip)):"Set home"}
 $("editHome").onclick=()=>{$("hAddr").value=S.home?.addr||"";$("hZip").value=S.home?.zip||"";$("hMsg").textContent="";$("homeDlg").showModal()};
 $("hCancel").onclick=()=>$("homeDlg").close();
-$("homeForm").addEventListener("submit",async e=>{e.preventDefault();const z=$("hZip").value.trim();$("hMsg").textContent="Looking up ZIP…";
+let HOMEPT=null,HOMEPICK=false;// exact spot chosen by GPS or map tap, waiting for Save
+$("editHome").addEventListener("click",()=>{HOMEPT=null;$("hMsg").textContent=S.home?(S.home.how==="addr"?"Pin is at your street address.":S.home.how==="gps"||S.home.how==="map"?"Pin is at the spot you picked.":"Pin is at the middle of your ZIP code. Add your address or pick the spot for an exact pin."):""});
+$("hHere").onclick=()=>{if(!navigator.geolocation){$("hMsg").textContent="This phone can't share location here.";return}$("hMsg").textContent="Getting your location…";
+  navigator.geolocation.getCurrentPosition(p=>{HOMEPT={la:+p.coords.latitude.toFixed(5),lo:+p.coords.longitude.toFixed(5),how:"gps"};$("hMsg").textContent=`Got it (within about ${Math.round((p.coords.accuracy||0)*3.28)} ft). Tap Save home.`},
+    ()=>{$("hMsg").textContent="Couldn't get your location. Check that location is allowed for this app."},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+$("hPick").onclick=()=>{HOMEPICK=true;$("homeDlg").close();location.hash="#trails";geoMsg("Tap your house on the map to set home. Zoom in first for accuracy.")};
+function homePicked(la,lo){HOMEPICK=false;HOMEPT={la:+la.toFixed(5),lo:+lo.toFixed(5),how:"map"};$("hAddr").value=S.home?.addr||$("hAddr").value;if(!$("hZip").value)$("hZip").value=S.home?.zip||"";
+  $("hMsg").textContent="Spot picked. Tap Save home.";$("homeDlg").showModal();setNote()}
+async function geocodeAddr(a){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(a),{signal:ac.signal,headers:{"Accept":"application/json"}});clearTimeout(tm);
+  const j=await r.json();return j&&j[0]?{la:+(+j[0].lat).toFixed(5),lo:+(+j[0].lon).toFixed(5)}:null}catch(e){return null}}
+$("homeForm").addEventListener("submit",async e=>{e.preventDefault();const z=$("hZip").value.trim(),addr=$("hAddr").value.trim();$("hMsg").textContent="Looking up…";
   try{const Z=await loadZips();const v=Z[z];if(!v){$("hMsg").textContent="ZIP not found. Check the 5 digits.";return}
-    S.home={addr:$("hAddr").value.trim(),zip:z,la:v[0],lo:v[1],city:v[2],st:v[3]};save();homeLabel();$("homeDlg").close();
+    let pt=HOMEPT,how=pt?pt.how:"zip";
+    if(!pt&&addr&&navigator.onLine){const g=await geocodeAddr(addr+(/\d{5}/.test(addr)?"":" "+z));if(g&&hav(g.la,g.lo,v[0],v[1])<25){pt=g;how="addr"}}
+    if(!pt&&S.home&&S.home.zip===z&&S.home.addr===addr&&S.home.how&&S.home.how!=="zip"){pt=S.home;how=S.home.how}
+    const la=pt?pt.la:v[0],lo=pt?pt.lo:v[1];
+    S.home={addr,zip:z,la,lo,city:v[2],st:v[3],how};save();homeLabel();HOMEPT=null;$("homeDlg").close();
+    if(how==="zip")geoMsg(addr?"Couldn't find that street address, so home is at the middle of your ZIP. Use Pick on map for an exact spot.":"Home is at the middle of your ZIP. Add your address or use Pick on map for an exact spot.");
     $("ffs").value=S.home.st;renderAll()}catch(err){$("hMsg").textContent="Couldn't load ZIP data. Try again."}});
 
 // ---------- trails view ----------
@@ -1243,6 +1261,7 @@ function ptrEnd(e,cancel){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId
   lastTap={t:now,x:p.x,y:p.y};
   const el=document.elementFromPoint(e.clientX,e.clientY),hit=el&&el.closest&&el.closest("[data-w],[data-t],[data-c]");
   if(hit&&hit.dataset.w){const w=(S.wps||[]).find(x=>x.id===hit.dataset.w);if(w)wpOpen(w,false);return}
+  if(!hit&&HOMEPICK){const q=screenToLL(p.x,p.y);homePicked(q.la,q.lo);return}
   if(!hit){if(BUILD){buildTap(p.x,p.y);return}
     const po=hitPoi(p.x,p.y);if(po){poiTap(po);return}const it=hitTrail(p.x,p.y);if(it){const q=screenToLL(p.x,p.y);LASTLL=[q.la,q.lo];trailTap(it);return}
     if(S.land||S.mvum){const q=screenToLL(p.x,p.y);spotInfo(q.la,q.lo)}
@@ -1641,7 +1660,7 @@ $("bkIn").addEventListener("change",async()=>{const f=$("bkIn").files[0];$("bkIn
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 try{if(!standalone&&!localStorage.getItem("otp-hint")){$("instHint").hidden=false}}catch(e){}
 $("instX").onclick=()=>{$("instHint").hidden=true;try{localStorage.setItem("otp-hint","1")}catch(e){}};
-const APPV="2026-12-18d";
+const APPV="2026-12-18e";
 if("serviceWorker" in navigator&&location.protocol==="https:"){const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;if(!S.active)location.reload();else{const b=$("updBar");if(b)b.hidden=false}});
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{})}
