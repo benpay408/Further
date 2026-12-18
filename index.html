@@ -217,6 +217,8 @@ table.kv{width:100%;border-collapse:collapse;font-size:15px}table.kv th{text-ali
       <span><i class="sw" style="background:#f2c230"></i>Unpaved road (most cars)</span>
       <span><i class="sw" style="background:repeating-linear-gradient(90deg,#b05cd6 0 6px,transparent 6px 10px)"></i>ATV / motorcycle trail</span>
       <span><i class="sw" style="background:repeating-linear-gradient(90deg,#3ccf4e 0 5px,transparent 5px 9px)"></i>Hiking / bike / horse trail</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(90deg,#a7a29c 0 3px,transparent 3px 7px)"></i>Closed to vehicles today (season dates from COTREX)</span>
+      <span class="small" style="opacity:.8">Trail lines appear once the map is about 30 miles across or closer.</span>
       <b>On the map</b>
       <span><i class="sw" style="height:7px;background:#ff6a13;outline:2px solid #fff"></i>Selected trail's route</span>
       <span><i class="sw" style="height:7px;background:#e91ec8;outline:2px solid #fff"></i>Trail you tapped</span>
@@ -410,6 +412,7 @@ textarea{width:100%;min-height:180px;border-radius:8px;border:1px solid var(--li
 .done{background:#ff6a1322;color:light-dark(#9a3a00,#ffad7a)}
 #actBar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:29;background:var(--acc);color:#1b0d03;display:flex;align-items:center;gap:8px;padding:8px max(4vw,12px)}
 #actBar[hidden]{display:none}
+#pocket{position:fixed;inset:0;z-index:200;background:#000;color:#777;display:grid;place-items:center;text-align:center;font-family:Barlow,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}#pocket[hidden]{display:none}
 #actBar{flex-wrap:wrap}#actBar>div{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;line-height:1.25}#actBar>div b{flex:1 1 100%}#actBar>.btn{flex:1 1 0}
 #actBar b{font:700 19px "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #actBar span{font:600 15px Barlow,sans-serif;font-variant-numeric:tabular-nums}
@@ -493,9 +496,13 @@ textarea.sm{min-height:90px}
   <label class="chk"><input type="checkbox" id="layOff"> Off-road routes (4x4, ATV, moto)</label>
   <label class="chk"><input type="checkbox" id="layHike"> Hiking, biking &amp; horse trails</label>
   <label class="chk"><input type="checkbox" id="layPoi"> Campgrounds, restrooms, boat ramps &amp; more</label>
+  <label class="chk"><input type="checkbox" id="lay_mvum"> Forest Service motor vehicle map (MVUM)</label>
+  <label class="chk"><input type="checkbox" id="lay_land"> Land ownership (public / private)</label>
+  <div class="small mut" id="ovKey" hidden>MVUM is the Forest Service's legal map of roads and trails open to vehicles; it shows when zoomed in. Land ownership is shaded by agency (BLM, Forest Service, Park Service, state); unshaded is usually private. Tap the map to see who manages a spot.</div>
   <label class="chk"><input type="checkbox" id="laySnow"> Snow depth (NOAA, updated daily)</label>
   <label class="chk"><input type="checkbox" id="layRadar"> Weather radar (live, needs signal)</label>
   <label class="chk"><input type="checkbox" id="layOsm"> Trail lines (OpenStreetMap)</label>
+  <label class="chk"><input type="checkbox" id="layCx"> Colorado trail info from COTREX (Parks &amp; Wildlife)</label><div class="small mut" id="cxMsg"></div>
   <div class="small" style="display:flex;flex-wrap:wrap;gap:4px 14px"><span><i class="sw" style="background:#ff8c1a"></i>Dirt track</span><span><i class="sw" style="background:#e0322a"></i>4x4 / rough</span><span><i class="sw" style="background:#f2c230"></i>Unpaved road</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#b05cd6 0 6px,transparent 6px 10px)"></i>ATV / moto</span></div>
   <p class="small mut" style="margin:0">Topo and Satellite come from USGS The National Map. Trail lines are community data from OpenStreetMap and can include closed or private routes; the Forest Service MVUM is the legal word on what's open.</p>
   <h3 style="font-size:24px;margin-top:6px">Whole-state trails &amp; places</h3>
@@ -521,7 +528,8 @@ textarea.sm{min-height:90px}
 <dialog id="phDlg"><img id="phImg" alt="Trip photo"><div class="row" style="padding:8px"><button class="btn" id="phClose">Close</button></div></dialog>
 <button id="updBar" hidden onclick="location.reload()" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:40;border:0;border-radius:999px;padding:10px 16px;background:#1a73e8;color:#fff;font:700 14px Barlow,sans-serif;box-shadow:0 4px 16px #0006">App updated: tap to refresh</button>
 <div id="packBar" class="packbar" hidden><span id="packTxt"></span><button id="packGo">Update</button><button id="packLater">Later</button></div>
-<div id="actBar" hidden><div><b id="abName"></b><span id="abTime"></span><span id="abRoute"></span><button class="lnk2" id="abCan">Cancel trip</button></div><button class="btn" id="abNav" aria-label="Follow me on the map">Follow</button><button class="btn" id="abPin">Pin</button><button class="btn" id="abBack">Back</button><button class="btn fin" id="abFin">Finish</button></div>
+<div id="pocket" hidden><div><b style="font-size:20px">Further is recording</b><div id="pkStat" style="font-size:34px;margin:14px 0"></div><div id="pkGps" class="small"></div><p class="small" style="margin-top:30px;opacity:.6">Keep the screen on and the phone in your pocket or mount.<br>Press and hold anywhere to come back.</p></div></div>
+<div id="actBar" hidden><div><b id="abName"></b><span id="abTime"></span><span id="abRoute"></span><button class="lnk2" id="abCan">Cancel trip</button></div><button class="btn" id="abNav" aria-label="Follow me on the map">Follow</button><button class="btn" id="abPin">Pin</button><button class="btn" id="abPk" aria-label="Pocket mode: black screen, GPS keeps recording">Pocket</button><button class="btn" id="abBack">Back</button><button class="btn fin" id="abFin">Finish</button></div>
 
 
 <script>
@@ -775,19 +783,97 @@ function osmLoad(key,data){const ws=Array.isArray(data)?data:data.w||[];
   OSM.set(key,ws.map(([n,c,a,ref,tg,id])=>{const f=new Float32Array(a.length);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(let i=0;i<a.length;i+=2){const xx=a[i],yy=M(a[i+1]);f[i]=xx;f[i+1]=yy;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}return {n,c,f,ref:ref||"",tg:tg||{},id,bb:[x0,y0,x1,y1]}}));
   POIS.set(key,(Array.isArray(data)?[]:data.p||[]).map(([ty,la,lo,n,tg,id])=>({ty,la,lo,m:M(la),n,tg:tg||{},id})))}
+// ---------- COTREX: Colorado Parks & Wildlife's statewide trail data (snapshot of 7/11/2024, hosted by CDOT) ----------
+// Matched onto OpenStreetMap lines by location: adds allowed uses, season dates, managing agency and links,
+// and adds trail sections OpenStreetMap doesn't have. Saved with each map cell so it works offline.
+const CXU="https://maps.codot.gov/server/rest/services/Hosted/CPW_Trails/FeatureServer/";
+const CXT="feature_id,name,type,surface,hiking,horse,bike,motorcycle,atv,ohv_gt_50,highway_ve,dogs,access,manager,url,trail_num";
+const CXH="feature_id,name,type,bathrooms,fee,water,manager";
+const inCO=(s,w,n,e)=>n>36.95&&s<41.05&&e>-109.1&&w<-102.0;
+const CXST={ok:null,err:"",at:0};
+const cxOn=()=>S.cotrex!==false;
+async function cxQuery(layer,s,w,n,e,fields){const out=[];
+  for(let off=0;off<60000;off+=2000){
+    const q=new URLSearchParams({where:"1=1",geometry:[w,s,e,n].map(v=>(+v).toFixed(4)).join(","),geometryType:"esriGeometryEnvelope",inSR:"4326",spatialRel:"esriSpatialRelIntersects",
+      outFields:fields,outSR:"4326",returnGeometry:"true",geometryPrecision:"5",maxAllowableOffset:"0.00002",orderByFields:"fid",resultOffset:String(off),resultRecordCount:"2000",f:"json"});
+    let j=null;
+    for(let a=0;a<2&&!j;a++){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);const r=await fetch(CXU+layer+"/query?"+q,{signal:ac.signal});clearTimeout(tm);
+        if(r.ok){const x=await r.json();if(x&&!x.error)j=x;else CXST.err="server error"+(x&&x.error&&x.error.message?": "+x.error.message:"")}else CXST.err="server said "+r.status}
+      catch(er){CXST.err=er.name==="AbortError"?"timed out":"couldn't connect"}}
+    if(!j){CXST.ok=false;CXST.at=Date.now();return null}
+    out.push(...(j.features||[]));if(!j.exceededTransferLimit)break}
+  CXST.ok=true;CXST.err="";CXST.at=Date.now();return out}
+const cxs=v=>v==null?"":String(v).trim();
+function cxInfo(a){const o={hv:cxs(a.highway_ve),ohv:cxs(a.ohv_gt_50),atv:cxs(a.atv),mc:cxs(a.motorcycle),bk:cxs(a.bike),hk:cxs(a.hiking),hr:cxs(a.horse),dg:cxs(a.dogs),
+  mg:cxs(a.manager),url:cxs(a.url),num:cxs(a.trail_num),ty:cxs(a.type),sf:cxs(a.surface),ac:cxs(a.access),n:cxs(a.name),fid:a.feature_id};
+  for(const k in o)if(o[k]===""||o[k]==null)delete o[k];return o}
+const cxMotor=c=>["hv","ohv","atv","mc"].some(k=>c[k]&&!/^no$/i.test(c[k]));
+// distance in miles from a point to a segment (flat-earth, fine at trail scale)
+function segD(la,lo,a1,o1,a2,o2){const k=Math.cos(la*Math.PI/180)*69.17,Y=69.05;
+  const px=(lo-o1)*k,py=(la-a1)*Y,dx=(o2-o1)*k,dy=(a2-a1)*Y,L=dx*dx+dy*dy;let t=L?(px*dx+py*dy)/L:0;t=Math.max(0,Math.min(1,t));
+  const ex=px-t*dx,ey=py-t*dy;return Math.sqrt(ex*ex+ey*ey)}
+// d = {w:[[name,class,[lon,lat,…],ref,tags,id]], p:[…]} from osmParse; adds COTREX in place
+function cxMerge(d,feats,ths){const C=.002,grid=new Map(),W=d.w;
+  W.forEach((w,wi)=>{const a=w[2];for(let q=0;q+3<a.length;q+=2){const y0=Math.floor(Math.min(a[q+1],a[q+3])/C),y1=Math.floor(Math.max(a[q+1],a[q+3])/C),x0=Math.floor(Math.min(a[q],a[q+2])/C),x1=Math.floor(Math.max(a[q],a[q+2])/C);
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=y+":"+x;let g=grid.get(k);if(!g)grid.set(k,g=[]);g.push(wi*1e5+q)}}});
+  const near=(la,lo)=>{// which OSM lines pass within ~35 m
+    const cy=Math.floor(la/C),cx=Math.floor(lo/C),hit=new Set();
+    for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const v of grid.get(y+":"+x)||[]){const wi=Math.floor(v/1e5),q=v%1e5;if(hit.has(wi))continue;const a=W[wi][2];
+      if(segD(la,lo,a[q+1],a[q],a[q+3],a[q+2])<.022)hit.add(wi)}
+    return hit};
+  let added=0,matched=0;
+  for(const f of feats||[]){const g=f.geometry;if(!g||!g.paths)continue;const info=cxInfo(f.attributes||{});
+    g.paths.forEach((path,pi)=>{let ri=0;if(path.length<2)return;const hits=new Map(),on=path.map(([lo,la])=>{const h=near(la,lo);h.forEach(wi=>hits.set(wi,(hits.get(wi)||0)+1));return h.size>0});
+      // tag the OSM lines this trail runs along
+      const need=Math.max(2,Math.ceil(path.length*.2));
+      for(const [wi,c] of hits){const w=W[wi],tg=w[4]||(w[4]={});const nv=w[2].length/2;if(c<Math.max(2,Math.min(need,Math.ceil(nv*.5))))continue;
+        if(!tg.cx||(tg.cxh||0)<c){tg.cx=info;tg.cxh=c;matched++}}
+      // stretches OSM doesn't have become new lines
+      let run=[];const flush=()=>{if(run.length>1){let L=0;for(let i=1;i<run.length;i++)L+=hav(run[i-1][1],run[i-1][0],run[i][1],run[i][0]);
+          if(L>=.1){const road=/road/i.test(info.ty||"")&&!/^no$/i.test(info.hv||"no"),mot=cxMotor(info);
+            W.push([info.n||"",road?0:mot?3:4,run.flatMap(p=>[+(+p[0]).toFixed(5),+(+p[1]).toFixed(5)]),info.num||"",{highway:road?"track":"path",cx:info},"cx"+(info.fid??"")+"_"+pi+"_"+(ri++)]);added++}}run=[]};
+      path.forEach((p,i)=>{if(!on[i]){if(!run.length&&i>0)run.push(path[i-1]);run.push(p)}else{if(run.length){run.push(p);flush()}}});flush()})}
+  // trailheads
+  for(const f of ths||[]){const a=f.attributes||{},g=f.geometry;if(!g||g.y==null)continue;const la=+g.y,lo=+g.x;
+    if(d.p.some(p=>(p[0]==="th"||p[0]==="ohv")&&hav(p[1],p[2],la,lo)<.12))continue;
+    const nm=cxs(a.name),ty=cxs(a.type),tg={operator:cxs(a.manager),fee:cxs(a.fee),toilets:cxs(a.bathrooms),drinking_water:cxs(a.water),source:"COTREX"};for(const k in tg)if(!tg[k])delete tg[k];
+    d.p.push([/\b(OHV|ATV|UTV|off.?highway|motorcycle|4x4|jeep|staging)\b/i.test(nm+" "+ty)?"ohv":"th",+la.toFixed(5),+lo.toFixed(5),nm,tg,"cxh"+(a.feature_id??"")])}
+  d.cx=1;return {added,matched}}
+async function cxAdd(d,s,w,n,e){if(!cxOn()||!inCO(s,w,n,e))return false;
+  const f=await cxQuery(2,s,w,n,e,CXT);if(!f)return false;const h=await cxQuery(0,s,w,n,e,CXH);cxMerge(d,f,h||[]);return true}
+// cells saved before COTREX was added: fill them in quietly when they come on screen
+const CXQ=[],CXQS=new Set();let cxBusy=false;
+function cxUpgrade(k){if(!cxOn()||CXQS.has(k)||!navigator.onLine)return;CXQS.add(k);CXQ.push(k);cxPump()}
+async function cxPump(){if(cxBusy)return;cxBusy=true;
+  while(CXQ.length&&navigator.onLine){const k=CXQ.shift();const [,i,j]=k.split("_").map(Number),s=i*CELL,w=j*CELL;
+    try{const got=await idbDo("readonly",x=>x.get(k),"osm");if(!got||got.d.cx){continue}
+      const d={w:got.d.w||[],p:got.d.p||[]};if(!inCO(s,w,s+CELL,w+CELL)){continue}
+      if(await cxAdd(d,s,w,s+CELL,w+CELL)){// keep only what's in this cell
+        const inC=(la,lo)=>la>=s&&la<s+CELL&&lo>=w&&lo<w+CELL;d.w=d.w.filter(([,,a])=>{for(let q=0;q<a.length;q+=2)if(inC(a[q+1],a[q]))return true;return false});d.p=d.p.filter(p=>inC(p[1],p[2]));
+        got.d=d;await idbDo("readwrite",x=>x.put(got,k),"osm");if(OSM.has(k)){osmLoad(k,d);queue()}}
+      else break}catch(e){}}
+  cxBusy=false}
+// what COTREX says about one use: [status, text]
+function cxDate(v){const m=String(v).match(/^(\d{1,2})\/(\d{1,2})\s*-\s*(\d{1,2})\/(\d{1,2})$/);if(!m)return null;
+  const now=new Date(),t=(now.getMonth()+1)*100+now.getDate(),a=+m[1]*100+ +m[2],b=+m[3]*100+ +m[4],open=a<=b?t>=a&&t<=b:t>=a||t<=b;
+  return [open?"yes":"no",(open?"Open now · ":"Closed now · ")+"open "+(+m[1])+"/"+(+m[2])+" to "+(+m[3])+"/"+(+m[4])]}
+function cxRow(label,v,fb){if(!v)return fb;const s=String(v).toLowerCase();
+  if(s==="yes")return [label,"yes","Allowed (COTREX)"];if(s==="no")return [label,"no","Not allowed (COTREX)"];if(s==="leashed")return [label,"yes","On leash (COTREX)"];
+  const dt=cxDate(v);if(dt)return [label,dt[0],dt[1]+" (COTREX)"];return [label,"maybe",v+" (COTREX)"]}
+
 const OSMF=new Map();
 async function osmFetchCells(L,force){const need=[];
   for(const [i,j] of L){const k=cellKey(i,j);if(OSMP.has(k)||(!force&&OSM.has(k)))continue;
-    if(!force){try{const got=await idbDo("readonly",s=>s.get(k),"osm");if(got){osmLoad(k,got.d);if(got.pack||!(navigator.onLine&&Date.now()-got.at>12096e5))continue}}catch(e){}}
+    if(!force){try{const got=await idbDo("readonly",s=>s.get(k),"osm");if(got){osmLoad(k,got.d);if(!got.d.cx&&!Array.isArray(got.d)&&inCO(i*CELL,j*CELL,(i+1)*CELL,(j+1)*CELL))cxUpgrade(k);if(got.pack||!(navigator.onLine&&Date.now()-got.at>12096e5))continue}}catch(e){}}
     if(!force&&Date.now()-(OSMF.get(k)||0)<45000)continue;need.push([i,j])}
   if(!need.length)return true;if(!navigator.onLine)return false;
   for(let n0=0;n0<need.length;n0+=6){const grp=need.slice(n0,n0+6);grp.forEach(([i,j])=>OSMP.add(cellKey(i,j)));
     const s=Math.min(...grp.map(g=>g[0]))*CELL,n=(Math.max(...grp.map(g=>g[0]))+1)*CELL,w=Math.min(...grp.map(g=>g[1]))*CELL,e=(Math.max(...grp.map(g=>g[1]))+1)*CELL;
     const j=await ovp(osmQuery(s.toFixed(3),w.toFixed(3),n.toFixed(3),e.toFixed(3)),95);
     if(!j){grp.forEach(([i,jj])=>{OSMP.delete(cellKey(i,jj));OSMF.set(cellKey(i,jj),Date.now())});return false}
-    const d=osmParse(j);
+    const d=osmParse(j);await cxAdd(d,s,w,n,e);
     for(const [i,jj] of grp){const k=cellKey(i,jj),cs=i*CELL,cw=jj*CELL,inC=(la,lo)=>la>=cs&&la<cs+CELL&&lo>=cw&&lo<cw+CELL;
-      const part={w:d.w.filter(([,,a])=>{for(let q=0;q<a.length;q+=2)if(inC(a[q+1],a[q]))return true;return false}),p:d.p.filter(p=>inC(p[1],p[2]))};
+      const part={w:d.w.filter(([,,a])=>{for(let q=0;q<a.length;q+=2)if(inC(a[q+1],a[q]))return true;return false}),p:d.p.filter(p=>inC(p[1],p[2]))};if(d.cx)part.cx=1;
       osmLoad(k,part);try{await idbDo("readwrite",st=>st.put({d:part,at:Date.now()},k),"osm")}catch(err){}OSMP.delete(k)}}
   return true}
 const osmFetchCell=(i,j,force)=>osmFetchCells([[i,j]],force);
@@ -800,16 +886,17 @@ function osmStatus(t){if(t){$("mnote").textContent=t;$("mnote").hidden=false}els
 const OCOL=["#ff8c1a","#f2c230","#e0322a","#b05cd6","#3ccf4e"];
 let OSMVIS=[];
 const showC=c=>c===4?S.hike!==false:S.offroad!==false;
-function drawOsm(x,X,Ym,span){OSMVIS=[];if(S.osm===false)return;const vx0=VB.c,vx1=VB.d,vy0=VB.a,vy1=VB.b;const items=[];
+function drawOsm(x,X,Ym,span){OSMVIS=[];if(S.osm===false||span>.55)return;const vx0=VB.c,vx1=VB.d,vy0=VB.a,vy1=VB.b;const items=[];
   for(const arr of OSM.values())for(const it of arr){const b=it.bb;if(b[2]>=vx0&&b[0]<=vx1&&b[3]>=vy0&&b[1]<=vy1&&showC(it.c))items.push(it)}
   if(!items.length)return;const wd=span<.03?4:span<.08?3:span<.2?2:1.3,cas=span<.2?2:1;
-  const vis2=items.filter(it=>(it.c!==1||span<.3)&&(it.c!==4||span<.25));OSMVIS=vis2;
+  const vis2=items.filter(it=>(it.c!==1||span<.3)&&(it.c!==4||span<.25)&&(it.c===4||span<.35||it.c===2||it.c===3));OSMVIS=vis2;
   const path=f=>{for(let i=0;i<f.length;i+=2){const sx=X(f[i]),sy=Ym(f[i+1]);i?x.lineTo(sx,sy):x.moveTo(sx,sy)}};
   x.lineJoin="round";x.lineCap="round";x.setLineDash([]);x.strokeStyle="rgba(20,12,6,.7)";x.lineWidth=wd+cas;x.beginPath();vis2.forEach(it=>{if(it.c!==4)path(it.f)});x.stroke();
   // hiking / non-motorized trails: green dashed, like a hiking map
   x.strokeStyle="rgba(10,40,10,.75)";x.lineWidth=Math.max(1.2,wd-1)+cas;x.beginPath();vis2.forEach(it=>{if(it.c===4)path(it.f)});x.stroke();
   x.strokeStyle=OCOL[4];x.lineWidth=Math.max(1.2,wd-1);x.setLineDash([5,4]);x.beginPath();vis2.forEach(it=>{if(it.c===4)path(it.f)});x.stroke();x.setLineDash([]);
-  for(const c of [1,0,3,2]){x.strokeStyle=OCOL[c];x.lineWidth=c===1?Math.max(1.2,wd-.6):wd;x.setLineDash(c===3?[6,5]:[]);x.beginPath();vis2.forEach(it=>{if(it.c===c)path(it.f)});x.stroke()}x.setLineDash([]);
+  for(const c of [1,0,3,2]){x.strokeStyle=OCOL[c];x.lineWidth=c===1?Math.max(1.2,wd-.6):wd;x.setLineDash(c===3?[6,5]:[]);x.beginPath();vis2.forEach(it=>{if(it.c===c&&!cxClosedNow(it))path(it.f)});x.stroke()}
+  x.strokeStyle="#a7a29c";x.lineWidth=wd;x.setLineDash([3,4]);x.beginPath();vis2.forEach(it=>{if(it.c!==4&&cxClosedNow(it))path(it.f)});x.stroke();x.setLineDash([]);
   return vis2}
 function osmLabels(x,X,Ym,items,free,C){if(!items)return;x.font="600 12px Barlow,sans-serif";x.textAlign="center";
   const seen=new Set();for(const it of items){if(!it.n||seen.has(it.n))continue;const f=it.f,m=(f.length/4|0)*2,px=X(f[m]),py=Ym(f[m+1]),w=x.measureText(it.n).width;
@@ -911,8 +998,8 @@ $("keyP").querySelector(".rk").innerHTML=[1,2,3,4].map(r=>`<span>${rIcon(r)} ${R
 $("keyBtn").onclick=()=>{const o=$("keyP").hidden;$("keyP").hidden=!o;$("keyBtn").setAttribute("aria-expanded",o);$("keyBtn").textContent=o?"Close key":"Key"};
 // ---------- layer + offline dialog ----------
 function setNote(){const l=S.layer||"sat";$("mnote").hidden=false;
-  $("mnote").textContent=(l==="vec"?"Natural Earth":"USGS The National Map")+(S.osm!==false&&OSM.size?" · Trails © OpenStreetMap":"")+(S.radar?" · Radar: NWS NEXRAD via Iowa Mesonet":"")+(S.snow?" · Snow: NOAA NOHRSC":"")+(GEO.pos?" · GPS ±"+Math.round(GEO.pos.acc)+" m":"")}
-function layUI(){document.querySelectorAll("#layPick [data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(S.layer||"sat")));$("layOsm").checked=S.osm!==false;$("layRadar").checked=!!S.radar;$("layOff").checked=S.offroad!==false;$("layHike").checked=S.hike!==false;$("layPoi").checked=S.pois!==false;$("laySnow").checked=!!S.snow;$("offAuto").checked=S.autoRef!==false;offUI();packUI()}
+  $("mnote").textContent=(l==="vec"?"Natural Earth":"USGS The National Map")+(S.osm!==false&&OSM.size?" · Trails © OpenStreetMap"+(S.cotrex!==false&&CXST.ok?", COTREX/CPW":""):"")+(S.radar?" · Radar: NWS NEXRAD via Iowa Mesonet":"")+(S.snow?" · Snow: NOAA NOHRSC":"")+(GEO.pos?" · GPS ±"+Math.round(GEO.pos.acc)+" m":"")}
+function layUI(){document.querySelectorAll("#layPick [data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(S.layer||"sat")));$("layOsm").checked=S.osm!==false;$("lay_mvum").checked=!!S.mvum;$("lay_land").checked=!!S.land;$("ovKey").hidden=!(S.mvum||S.land);$("layCx").checked=S.cotrex!==false;$("cxMsg").textContent=CXST.ok===false?"COTREX didn't load ("+CXST.err+"). Trails still show from OpenStreetMap.":CXST.ok?"COTREX connected. Allowed uses and season dates come from its July 2024 data.":"";$("layRadar").checked=!!S.radar;$("layOff").checked=S.offroad!==false;$("layHike").checked=S.hike!==false;$("layPoi").checked=S.pois!==false;$("laySnow").checked=!!S.snow;$("offAuto").checked=S.autoRef!==false;offUI();packUI()}
 $("zlay").onclick=()=>{layUI();$("layDlg").showModal()};
 $("layX").onclick=()=>$("layDlg").close();
 $("layDlg").addEventListener("click",e=>{if(e.target===$("layDlg"))$("layDlg").close()});
@@ -922,6 +1009,8 @@ $("layHike").onchange=()=>{S.hike=$("layHike").checked;save();drawMap()};
 $("layPoi").onchange=()=>{S.pois=$("layPoi").checked;save();drawMap()};
 $("laySnow").onchange=()=>snowOn($("laySnow").checked);
 $("layRadar").onchange=()=>{S.radar=$("layRadar").checked;save();drawMap();setNote()};
+$("abPk").onclick=pocketOn;$("lay_mvum").onchange=()=>ovOn("mvum",$("lay_mvum").checked);$("lay_land").onchange=()=>ovOn("land",$("lay_land").checked);
+$("layCx").onchange=()=>{S.cotrex=$("layCx").checked;save();layUI()};
 $("layOsm").onchange=()=>{S.osm=$("layOsm").checked;save();drawMap();setNote()};
 function tilesFor(a,b,c,d,z0,z1){const L=[];for(let z=z0;z<=z1;z++){const n=2**z,x0=Math.floor((c+180)/360*n),x1=Math.floor((d+180)/360*n),y0=Math.floor((180-b)/360*n),y1=Math.floor((180-a)/360*n);
   for(let y=y0;y<=y1;y++)for(let xx=x0;xx<=x1;xx++)L.push([z,xx,y])}return L}
@@ -1043,7 +1132,7 @@ function drawBase(X,Y,W,H){const cv=$("base"),dpr=Math.min(2,devicePixelRatio||1
   if(BM){fillL(BM.land,C.ld);if(lay==="vec"){fillL(BM.parks,C.pk);fillL(BM.lakes,C.w,it=>span<12||it.k<=3);strokeL(BM.rivers,C.rv,span<3?1.6:1,it=>span<10||it.k<=5)}}
   let raster=false;if(lay!=="vec")raster=drawTiles(x,lay,W,H,dpr);
   drawRadar(x,W,H);
-  drawSnow(x);
+  drawOv(x,"land");drawSnow(x);drawOv(x,"mvum");
   if(BM){strokeL(BM.states,lay==="sat"?"rgba(255,255,255,.6)":C.st,1.2,null,[6,4]);
     if(lay==="vec"||!raster){const z=span<2.5?1.5:1;
       strokeL(BM.roads,C.r2,1*z,it=>it.cl===2&&span<6);strokeL(BM.roads,C.r1,1.4*z,it=>it.cl===1&&(span<14||it.k<=5));strokeL(BM.roads,C.r0,2.2*z,it=>it.cl===0)}}
@@ -1144,6 +1233,7 @@ function ptrEnd(e,cancel){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId
   if(hit&&hit.dataset.w){const w=(S.wps||[]).find(x=>x.id===hit.dataset.w);if(w)wpOpen(w,false);return}
   if(!hit){if(BUILD){buildTap(p.x,p.y);return}
     const po=hitPoi(p.x,p.y);if(po){poiTap(po);return}const it=hitTrail(p.x,p.y);if(it){const q=screenToLL(p.x,p.y);LASTLL=[q.la,q.lo];trailTap(it);return}
+    if(S.land||S.mvum){const q=screenToLL(p.x,p.y);spotInfo(q.la,q.lo)}
     if(SNOWPTS)SNOWPTS=null;if(SRCHM){SRCHM=null;queue()}if(SEL!=null||SELW||VIEWR){SEL=null;SELW=null;VIEWR=null;drawMap()}else queue();return}
   if(hit.dataset.t!=null){select(+hit.dataset.t,false);return}
   const c=P.C[+hit.dataset.c];if(c){fit(c.m.map(({t})=>[t.la,t.lo]));drawMap()}}
@@ -1492,7 +1582,7 @@ function onPos(p){const c=p.coords;GEO.pos={la:c.latitude,lo:c.longitude,acc:c.a
   const a=S.active;
   if(a&&GEO.pos.acc<=60){a.pts=a.pts||[];a.mi=a.mi||0;const L=a.pts[a.pts.length-1];
     const d=L?hav(L[0],L[1],GEO.pos.la,GEO.pos.lo):1;
-    if(!L||d>0.008||p.timestamp-L[2]>60000){a.pts.push([+GEO.pos.la.toFixed(6),+GEO.pos.lo.toFixed(6),p.timestamp]);if(L)a.mi+=d;save()}}
+    if(!L||d>0.008||p.timestamp-L[2]>60000){let add=d;if(L&&p.timestamp-L[2]>120000&&d>.15){const g=gapFill(a,L,GEO.pos.la,GEO.pos.lo,p.timestamp);if(g!=null)add=g}a.pts.push([+GEO.pos.la.toFixed(6),+GEO.pos.lo.toFixed(6),p.timestamp]);if(L)a.mi+=add;save()}}
   if(GOTO)gotoUI();
   if(GEO.follow&&VB&&P){const ha=(VB.b-VB.a)/2,hc=(VB.d-VB.c)/2;VB={a:M(GEO.pos.la)-ha,b:M(GEO.pos.la)+ha,c:GEO.pos.lo-hc,d:GEO.pos.lo+hc}}
   queue()}
@@ -1539,7 +1629,7 @@ $("bkIn").addEventListener("change",async()=>{const f=$("bkIn").files[0];$("bkIn
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 try{if(!standalone&&!localStorage.getItem("otp-hint")){$("instHint").hidden=false}}catch(e){}
 $("instX").onclick=()=>{$("instHint").hidden=true;try{localStorage.setItem("otp-hint","1")}catch(e){}};
-const APPV="2026-12-17f";
+const APPV="2026-12-18b";
 if("serviceWorker" in navigator&&location.protocol==="https:"){const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;if(!S.active)location.reload();else{const b=$("updBar");if(b)b.hidden=false}});
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{})}
@@ -1706,6 +1796,8 @@ function usesOf(t,c,npsName){const road=c!==4&&c!==3,mv=t.motor_vehicle||t.acces
   const horse=useRow("Horse",t.horse,["maybe","Not marked"]);
   const foot=useRow("Hiking",t.foot,c===4||c===0?["yes","Likely (not marked)"]:["maybe","Not marked"]);
   const dog=t.dog?useRow("Dogs",t.dog,["maybe","Not marked"]):npsName?["Dogs","no","Usually not allowed on trails in "+npsName]:["Dogs","maybe","Not recorded. Most national forest and BLM trails allow leashed dogs; check signs"];
+  const x=t.cx;if(x){const ohvTxt=x.ohv?cxRow(L,x.ohv,veh):veh;
+    return [ohvTxt,x.hv&&x.hv.toLowerCase()!==String(x.ohv||"").toLowerCase()?cxRow("Street-legal vehicles",x.hv,null):null,cxRow("ATV / UTV",x.atv,atv),cxRow("Dirt bike",x.mc,moto),cxRow("Mountain bike",x.bk,bike),cxRow("Horse",x.hr,horse),cxRow("Hiking",x.hk,foot),cxRow("Dogs",x.dg,dog)].filter(Boolean)}
   return [veh,atv,moto,bike,horse,foot,dog]}
 const GRADE={grade1:"Solid: paved or heavily compacted",grade2:"Mostly solid gravel",grade3:"Mix of hard and soft material",grade4:"Mostly soft: dirt, sand or grass",grade5:"Soft and rough; often 4x4 only"};
 const SMOOTH={excellent:"Smooth: any car",good:"Good: any car",intermediate:"OK for most cars",bad:"Rough: high-clearance vehicles",very_bad:"Very rough: high-clearance 4x4",horrible:"Extreme: built 4x4s, experienced drivers",very_horrible:"Extreme: tractors or extreme rigs only",impassable:"Impassable"};
@@ -1722,17 +1814,20 @@ function trailTap(it){const items=groupOf(it),fam=it.c===4;SELW={items,name:it.n
     ["Hiking difficulty",SAC[t.sac_scale]||(t.sac_scale||"")],["Mountain bike difficulty",t["mtb:scale"]!=null?"Level "+t["mtb:scale"]+" of 6":""],["Trail visibility",t.trail_visibility?t.trail_visibility.replace(/_/g," "):""],
     ["Season",t.seasonal&&t.seasonal!=="no"?(t.seasonal==="yes"?"Seasonal (closed part of the year)":t.seasonal):""],
     ...Object.keys(t).filter(k=>/:conditional$/.test(k)).map(k=>["Seasonal rule",condTxt(k,t[k])]),
-    ["Managed by",t.operator||(nps||"")],["Unofficial trail",t.informal==="yes"?"Yes (informal)":""],["Notes",[t.description,t.note].filter(Boolean).join(" ")]].filter(r=>r[1]);
+    ["Managed by",(t.cx&&t.cx.mg)||t.operator||(nps||"")],["Trail number",t.cx&&t.cx.num&&!t.ref?t.cx.num:""],["Unofficial trail",t.informal==="yes"?"Yes (informal)":""],["Notes",[t.description,t.note].filter(Boolean).join(" ")]].filter(r=>r[1]);
   const end0=segs[0][0];
   $("tiBody").innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="font-size:28px">${esc(it.n||"Unnamed "+(fam?"trail":"track"))}</h2>
     <div class="small mut">${esc(TYPE[t.highway]||"Trail")}${t.ref?" · "+esc(/^\d/.test(t.ref)?"FS "+t.ref:t.ref):""} · ${items.length>1?`${len.toFixed(1)} mi total (${items.length} sections)`:`${thisLen.toFixed(1)} mi`}</div></div>
     <button class="btn" id="tiX" aria-label="Close">✕</button></div>
   <div><b>Who can use it</b><div class="uses">${uses.map(([l,s,txt])=>`<div class="u ${s}"><span class="ui">${ico[s]}</span><span><b>${l}</b><br><span class="small">${esc(txt)}</span></span></div>`).join("")}</div></div>
   <div class="acts"><button class="btn pri" id="tiAdd">${BUILD?"Add to my route":"Build a route from here"}</button><button class="btn" id="tiStart">Start trip on it</button><button class="btn" id="tiFly">Fly over in 3D</button><button class="btn" id="tiElev">Elevation</button><button class="btn" id="tiSnow">Snow check</button></div>
+  <div id="tiMv"></div>
   ${rows.length?`<table class="kv">${rows.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`:""}
-  <div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${end0[0]},${end0[1]}">Directions to one end</a>${t.website?`<a class="btn" target="_blank" rel="noopener" href="${esc(/^https:/.test(t.website)?t.website:"https://"+t.website.replace(/^http:\/\//,""))}">Website</a>`:""}${it.id?`<a class="btn" target="_blank" rel="noopener" href="https://www.openstreetmap.org/way/${it.id}">See it on OpenStreetMap</a>`:""}</div>
-  <p class="small mut">From OpenStreetMap, which volunteers keep up to date. "?" means it isn't recorded. The Forest Service motor-vehicle map (MVUM) and posted signs are the legal word on what's open.</p>`;
+  <div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${end0[0]},${end0[1]}">Directions to one end</a>${t.website?`<a class="btn" target="_blank" rel="noopener" href="${esc(/^https:/.test(t.website)?t.website:"https://"+t.website.replace(/^http:\/\//,""))}">Website</a>`:""}${t.cx&&t.cx.url&&/^https?:/.test(t.cx.url)?`<a class="btn" target="_blank" rel="noopener" href="${esc(t.cx.url)}">Managing agency page</a>`:""}${it.id&&!String(it.id).startsWith("cx")?`<a class="btn" target="_blank" rel="noopener" href="https://www.openstreetmap.org/way/${it.id}">See it on OpenStreetMap</a>`:""}</div>
+  ${t.cx?`<p class="small"><b>Who can use it</b> comes from COTREX (Colorado Parks &amp; Wildlife, data from July 2024)${String(it.id).startsWith("cx")?". This line is from COTREX; OpenStreetMap doesn't have it":""}.</p>`:""}
+  <p class="small mut">${t.cx?"Other details from":"From"} OpenStreetMap, which volunteers keep up to date. "?" means it isn't recorded. The Forest Service motor-vehicle map (MVUM) and posted signs are the legal word on what's open.</p>`;
   $("tiDlg").showModal();$("tiDlg").scrollTop=0;
+  if(S.mvum&&LASTLL&&navigator.onLine){const ll=LASTLL;$("tiMv").innerHTML=`<p class="small mut">Checking the Forest Service motor vehicle map…</p>`;mvumAt(ll[0],ll[1]).then(m=>{const el=$("tiMv");if(!el)return;el.innerHTML=m&&m.length?mvumHTML(m):m?`<p class="small mut">Not on the Forest Service motor vehicle map (may not be National Forest land).</p>`:`<p class="small mut">The Forest Service map didn't answer.</p>`})}
   $("tiX").onclick=()=>$("tiDlg").close();
   $("tiAdd").onclick=()=>{if(!BUILD)buildStart();buildAdd(it,LASTLL);$("tiDlg").close()};
   $("tiStart").onclick=()=>{const r=saveRouteFrom(it.n||"Unnamed trail",items,true);$("tiDlg").close();startRoute(r.id)};
@@ -1968,6 +2063,71 @@ async function snowLegend(){if(snowLeg)return snowLeg;try{const j=await (await f
   $("snowKey").innerHTML=snowLeg.length?snowLeg.map(e=>`<span>${e.img?`<img src="${e.img}" alt="" width="18" height="12" style="vertical-align:middle;margin-right:8px">`:""}${esc(e.lab)} in</span>`).join(""):"<span>Light to dark blue: shallow to deep snow</span>";return snowLeg}
 function snowOn(v){S.snow=v;save();$("laySnow").checked=v;$("snowSec").hidden=!v;if(v)snowLegend();snowKey="";drawMap();setNote()}
 
+// ---------- extra map overlays: Forest Service MVUM and land ownership (BLM Surface Management Agency) ----------
+const OVL={
+  mvum:{url:"https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer",layers:"show:1,2",alpha:.95,maxSpan:.6},
+  land:{url:"https://gis.blm.gov/arcgis/rest/services/lands/BLM_Natl_SMA_Cached_with_PriUnk/MapServer",layers:"",alpha:.42,maxSpan:8}};
+const OVI={},OVK={};let ovT=0;
+function drawOv(x,id){const o=OVL[id];if(!S[id]||!VB||!P)return;const im=OVI[id];
+  if(im&&im.ok&&IM(VB.b)-IM(VB.a)<=o.maxSpan){const b=im.bb;x.globalAlpha=o.alpha;x.drawImage(im.img,(b[0]-VB.c)*P.s,(VB.b-b[3])*P.s,(b[2]-b[0])*P.s,(b[3]-b[1])*P.s);x.globalAlpha=1}
+  clearTimeout(ovT);ovT=setTimeout(()=>{ovReq("land");ovReq("mvum")},450)}
+function ovReq(id){const o=OVL[id];if(!S[id]||!VB||!P||!navigator.onLine)return;if(IM(VB.b)-IM(VB.a)>o.maxSpan){if(id==="mvum")ovNote("Zoom in to see the Forest Service motor vehicle map.");return}
+  const mx=(VB.d-VB.c)*.15,my=(VB.b-VB.a)*.15,bb=[VB.c-mx,VB.a-my,VB.d+mx,VB.b+my];
+  const sc=Math.min(2,devicePixelRatio||1),w=Math.min(2048,Math.round(P.W*1.3*sc)),h=Math.min(2048,Math.round(P.H*1.3*sc));
+  const key=bb.map(v=>v.toFixed(4)).join(",")+w+"x"+h;if(key===OVK[id])return;OVK[id]=key;
+  const img=new Image(),r={img,bb,ok:false};img.onload=()=>{r.ok=true;OVI[id]=r;queue()};img.onerror=()=>{OVK[id]="";ovNote(id==="mvum"?"The Forest Service map didn't load. Try again with better signal.":"The land ownership map didn't load. Try again with better signal.")};
+  img.src=`${o.url}/export?bbox=${bb.map(v=>(v*MK).toFixed(0)).join(",")}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=png32&transparent=true${o.layers?"&layers="+o.layers:""}&dpi=${Math.round(96*sc)}&f=image`}
+function ovNote(t){geoMsg(t);setTimeout(()=>{if(GEO.err===t)setNote()},5000)}
+function ovOn(id,v){S[id]=v;save();OVK[id]="";const c=$("lay_"+id);if(c)c.checked=v;$("ovKey").hidden=!(S.mvum||S.land);drawMap();setNote()}
+// what's at a spot: land manager, and the MVUM road/trail near it
+const AG={BLM:"Bureau of Land Management (public land)",USFS:"National Forest (public land)",FS:"National Forest (public land)",NPS:"National Park Service",FWS:"US Fish & Wildlife",USFW:"US Fish & Wildlife",BOR:"Bureau of Reclamation",DOD:"Military: no entry",BIA:"Tribal land: permission needed",ST:"State land",STATE:"State land",SDOL:"State land",PVT:"Private: permission needed",PRIV:"Private: permission needed",LG:"City or county land",LOC:"City or county land",UND:"Unknown owner",UNK:"Unknown owner",OTHFE:"Other federal"};
+async function landAt(la,lo){try{const q=new URLSearchParams({geometry:lo+","+la,geometryType:"esriGeometryPoint",inSR:"4326",spatialRel:"esriSpatialRelIntersects",outFields:"ADMIN_AGENCY_CODE,ADMIN_UNIT_NAME,ADMIN_UNIT_TYPE",returnGeometry:"false",f:"json"});
+  const j=await (await fetch(OVL.land.url+"/1/query?"+q)).json();const f=(j.features||[])[0];if(!f)return {t:"No ownership record here",c:""};const a=f.attributes||{},c=String(a.ADMIN_AGENCY_CODE||"").toUpperCase();
+  return {t:(AG[c]||c||"Unknown")+(a.ADMIN_UNIT_NAME&&!/^PVT|PRIV|UND|UNK/.test(c)?" · "+a.ADMIN_UNIT_NAME+(a.ADMIN_UNIT_TYPE?" "+a.ADMIN_UNIT_TYPE.toLowerCase().replace(/_/g," "):""):""),c}}catch(e){return null}}
+const MVF=[["passengervehicle","Passenger car"],["highclearancevehicle","High-clearance vehicle"],["fourwd_gt50inches","4x4 over 50\""],["atv","ATV"],["other_ohv_lt50inches","UTV / OHV under 50\""],["motorcycle","Motorcycle"],["e_bike_class1","E-bike class 1"]];
+async function mvumAt(la,lo){const d=.0004;const q=new URLSearchParams({geometry:[lo-d,la-d,lo+d,la+d].join(","),geometryType:"esriGeometryEnvelope",inSR:"4326",spatialRel:"esriSpatialRelIntersects",outFields:"*",returnGeometry:"false",f:"json"});
+  const out=[];for(const L of [1,2]){try{const j=await (await fetch(OVL.mvum.url+"/"+L+"/query?"+q)).json();for(const f of j.features||[])out.push(f.attributes||{})}catch(e){return null}}return out}
+function mvumRows(a){const g=k=>{for(const kk in a)if(kk.toLowerCase()===k)return a[kk];return null};const rows=[];
+  for(const [k,lab] of MVF){const v=String(g(k)||"").trim(),dt=String(g(k.replace(/inches$/,"")+"_datesopen")||g(k+"_datesopen")||g(k+"_dur")||"").trim();
+    if(!v||/^n\/?a$/i.test(v))continue;const st=/open|yes/i.test(v)?"yes":/closed|^no$/i.test(v)?"no":"maybe";rows.push([lab,st,v+(dt&&!/^n\/?a$/i.test(dt)?" · "+dt:"")])}
+  return {name:[g("name"),g("id")?"#"+g("id"):""].filter(Boolean).join(" "),forest:[g("forestname"),g("districtname")].filter(Boolean).join(" · "),sym:g("mvum_symbol_name")||"",seasonal:g("seasonal")||"",rows}}
+function mvumHTML(list){if(!list||!list.length)return "";const a=mvumRows(list[0]);const ico={yes:"✓",no:"✕",maybe:"?"};
+  return `<div class="box" style="margin:10px 0"><b>Forest Service motor vehicle map (MVUM)</b><div class="small mut">${esc(a.name)}${a.forest?" · "+esc(a.forest):""}${a.sym?"<br>"+esc(a.sym):""}${a.seasonal?" · "+esc(a.seasonal):""}</div>
+    ${a.rows.length?`<div class="uses">${a.rows.map(([l,s,t])=>`<div class="u ${s}"><span class="ui">${ico[s]}</span><span><b>${esc(l)}</b><br><span class="small">${esc(t)}</span></span></div>`).join("")}</div>`:""}
+    <p class="small mut" style="margin:6px 0 0">This is the Forest Service's own record of what's legally open. Dates are month/day.</p></div>`}
+async function spotInfo(la,lo){if(!navigator.onLine)return;const parts=[];
+  if(S.land){const L=await landAt(la,lo);if(L)parts.push("Land: "+L.t)}
+  if(S.mvum&&IM(VB.b)-IM(VB.a)<=OVL.mvum.maxSpan){const m=await mvumAt(la,lo);if(m&&m.length){const a=mvumRows(m[0]);parts.push("MVUM: "+(a.name||"road")+(a.sym?" · "+a.sym:""))}}
+  if(parts.length)spotToast(parts.join("\n"))}
+let SPT=0;function spotToast(t){let el=document.getElementById("spotT");if(!el){el=document.createElement("div");el.id="spotT";el.setAttribute("role","status");
+    el.style.cssText="position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 150px);z-index:40;background:#111d;color:#fff;padding:10px 14px;border-radius:12px;font:600 14px Barlow,sans-serif;white-space:pre-line;box-shadow:0 4px 14px #0008";
+    el.onclick=()=>{el.hidden=true};document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(SPT);SPT=setTimeout(()=>{el.hidden=true},10000)}
+// ---------- trails closed to vehicles today (COTREX season dates) ----------
+let CLD=new Date().toDateString();
+function cxClosedNow(it){const x=it.tg&&it.tg.cx;if(!x||it.c===4)return false;const day=new Date().toDateString();if(day!==CLD){CLD=day;for(const a of OSM.values())for(const o of a)delete o._cl}
+  if(it._cl!=null)return it._cl;let anyDate=false,open=false;
+  for(const k of ["hv","ohv","atv","mc"]){const v=x[k];if(!v)continue;if(/^yes$/i.test(v)){open=true;break}const d=cxDate(v);if(d){anyDate=true;if(d[0]==="yes"){open=true;break}}}
+  return it._cl=(anyDate&&!open)}
+// ---------- pocket mode: black screen that keeps GPS running, for long drives ----------
+let POCKT=0;
+function pocketOn(){if(!S.active)return;$("pocket").hidden=false;wakeOn();pocketTick();clearInterval(POCKT);POCKT=setInterval(pocketTick,5000)}
+function pocketOff(){$("pocket").hidden=true;clearInterval(POCKT)}
+function pocketTick(){const a=S.active;if(!a){pocketOff();return}const m=Math.floor((Date.now()-a.ts)/60000);
+  $("pkStat").textContent=(a.mi||0).toFixed(1)+" mi · "+(m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min");$("pkGps").textContent=GEO.pos&&Date.now()-GEO.pos.t<30000?"GPS recording":"Waiting for GPS…"}
+{let hold=0;const el=()=>$("pocket");
+  document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#pocket")){hold=setTimeout(pocketOff,1200)}});
+  document.addEventListener("pointerup",()=>clearTimeout(hold));document.addEventListener("pointercancel",()=>clearTimeout(hold))}
+// ---------- fill GPS gaps (screen was off) from the route you're following ----------
+function tripPath(a){try{if(a.rid){const r=(S.routes||[]).find(q=>q.id===a.rid);return r?routePath(r):null}
+  if(a.tid!=null){const r=RTM.get(+a.tid);if(r&&r.segs)return chainSegs(r.segs.map(f=>segLL(f)))}}catch(e){}return null}
+function gapFill(a,L,la,lo,t){// returns miles added
+  const path=tripPath(a);const gapMin=Math.round((t-L[2])/60000);
+  if(path&&path.length>1){const [i0,d0]=nearIdx(path,[L[0],L[1]]),[i1,d1]=nearIdx(path,[la,lo]);
+    if(d0<.15&&d1<.15&&i0!==i1){const seg=i0<i1?path.slice(i0+1,i1):path.slice(i1+1,i0).reverse();const st=t-L[2];let prev=[L[0],L[1]],mi=0;
+      seg.forEach((p,k)=>{mi+=hav(prev[0],prev[1],p[0],p[1]);prev=p;a.pts.push([+(+p[0]).toFixed(6),+(+p[1]).toFixed(6),Math.round(L[2]+st*(k+1)/(seg.length+1)),1])});
+      mi+=hav(prev[0],prev[1],la,lo);a.gaps=(a.gaps||0)+1;geoMsg(`GPS paused for ${gapMin} min while the screen was off. Filled ${mi.toFixed(1)} mi from your route.`);return mi}}
+  a.gaps=(a.gaps||0)+1;geoMsg(`GPS paused for ${gapMin} min while the screen was off. That stretch is a straight line in your track. Use Pocket mode to keep it recording.`);return null}
+
 // snow check along a trail or route: modelled snow depth + elevation at points along the line
 let SNOWPTS=null;
 async function snowCheck(path,title){if(!path||path.length<2)return;$("elTitle").textContent="Snow on "+title;$("elDlg").showModal();
@@ -2104,10 +2264,10 @@ const putPacks=o=>{try{localStorage.setItem("otp-packs",JSON.stringify(o))}catch
 let PACK=null;// running download {st, chunks, i, fail:[], stop}
 async function packChunk(i0,j0,st){const s=i0*CELL,w=j0*CELL,n=(i0+PK)*CELL,e=(j0+PK)*CELL;
   for(let attempt=0;attempt<3;attempt++){const j=await ovp(osmQuery(s.toFixed(3),w.toFixed(3),n.toFixed(3),e.toFixed(3)),180);
-    if(j){const d=osmParse(j);for(let a=0;a<PK;a++)for(let b=0;b<PK;b++){const ci=i0+a,cj=j0+b,k=cellKey(ci,cj),cs=ci*CELL,cw=cj*CELL,inC=(la,lo)=>la>=cs&&la<cs+CELL&&lo>=cw&&lo<cw+CELL;
-        const part={w:d.w.filter(([,,arr])=>{for(let q=0;q<arr.length;q+=2)if(inC(arr[q+1],arr[q]))return true;return false}),p:d.p.filter(p=>inC(p[1],p[2]))};
+    if(j){const d=osmParse(j);let cxok=!cxOn()||!inCO(s,w,n,e);for(let t2=0;t2<3&&!cxok;t2++){cxok=await cxAdd(d,s,w,n,e);if(!cxok)await new Promise(r=>setTimeout(r,3000*(t2+1)))}for(let a=0;a<PK;a++)for(let b=0;b<PK;b++){const ci=i0+a,cj=j0+b,k=cellKey(ci,cj),cs=ci*CELL,cw=cj*CELL,inC=(la,lo)=>la>=cs&&la<cs+CELL&&lo>=cw&&lo<cw+CELL;
+        const part={w:d.w.filter(([,,arr])=>{for(let q=0;q<arr.length;q+=2)if(inC(arr[q+1],arr[q]))return true;return false}),p:d.p.filter(p=>inC(p[1],p[2]))};if(d.cx)part.cx=1;
         if(OSM.has(k))osmLoad(k,part);try{await idbDo("readwrite",x=>x.put({d:part,at:Date.now(),pack:st},k),"osm")}catch(err){}}
-      return true}
+      return cxok}
     if(!navigator.onLine)return false;await new Promise(r=>setTimeout(r,4000*(attempt+1)))}
   return false}
 async function packRun(st,onlyFailed){if(PACK)return;const P0=getPacks(),info=P0[st]||{};
