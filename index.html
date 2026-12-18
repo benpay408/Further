@@ -44,7 +44,7 @@ header h1{font-size:clamp(24px,5vw,34px);flex:1 1 auto;white-space:nowrap;overfl
 .homechip{flex:none;min-height:40px;max-width:52vw;border-radius:999px;border:1px solid #ffffff55;background:transparent;color:var(--signink);padding:0 14px;display:inline-flex;gap:6px;align-items:center;font-weight:600;cursor:pointer}
 .homechip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.homechip svg{flex:none}
 .sv{font-size:13px;opacity:.7;white-space:nowrap}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--sign);border-top:1px solid #ffffff22;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--sign);border-top:1px solid #ffffff22;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:6px 2px;text-decoration:none;color:#f6efe6b3;font:600 13px Barlow,sans-serif}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 nav.tabs a[aria-current=page]{color:var(--acc)}
@@ -59,9 +59,8 @@ nav.tabs a[aria-current=page]{color:var(--acc)}
   <button class="homechip" id="editHome" aria-label="Home address"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3z"/></svg><span id="homeLbl">Set home</span></button>
   <nav class="tabs" aria-label="Sections">
     <a href="#trails"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 7 3-4 6 10z"/></svg>Trails</a>
-    <a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Day plan</a>
+    <a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Plan</a>
     <a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Log</a>
-    <a href="#fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-8z"/></svg>Fire</a>
     <a href="#sos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>SOS</a>
   </nav>
 </div></header>
@@ -117,8 +116,14 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:560px;border-radius:16px 16
 .keyp{position:absolute;left:10px;bottom:104px;z-index:4;max-height:calc(100% - 120px);overflow:auto;max-width:calc(100% - 84px);background:var(--bg);color:var(--ink);border-radius:12px;box-shadow:0 4px 20px #0005;padding:10px 12px;display:grid;gap:5px;font-size:14px}
 .keyp b{font-size:13px;color:var(--mut);margin-top:4px}.keyp .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#1a73e8;border:2px solid #fff;box-shadow:0 0 0 4px #1a73e833;vertical-align:middle;margin:0 10px 0 3px}
 .keyp .rk{display:flex;flex-wrap:wrap;gap:4px 10px}.keyb.al{background:#a3271b;color:#fff}
+.packbar{position:fixed;left:10px;right:10px;top:calc(70px + env(safe-area-inset-top));z-index:39;display:flex;align-items:center;gap:8px;background:#2e7d32;color:#fff;border-radius:12px;padding:8px 8px 8px 12px;box-shadow:0 4px 16px #0006;font-size:14px}.packbar[hidden]{display:none}.packbar span{flex:1}.packbar button{border:0;border-radius:8px;padding:8px 12px;font:700 14px Barlow,sans-serif;background:#fff;color:#1b5e20;cursor:pointer}.packbar #packLater{background:#ffffff33;color:#fff}
+.pmode{margin-bottom:12px}.pmode .chip{box-shadow:none}
+.mdbody{display:grid;gap:12px}.mdday{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;display:grid;gap:8px}.mdday label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.mdh{display:flex;gap:10px;align-items:baseline}.mdh b{font:700 22px "Barlow Condensed",sans-serif}.mdh .lnk{margin-left:auto;font-size:14px}
+.mdsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mdsum>div{background:var(--sign);color:var(--signink);border-radius:12px;padding:10px 12px;font-size:13px}.mdsum b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+#mdBody .row label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .fab{background:#ff6a13!important;color:#1b0d03!important;font-size:30px!important;font-weight:700}
-.gotob.buildb{background:#00b7ff;color:#002433;font-size:13px;line-height:1.25}.gotob.buildb span{flex:1}.gotob.buildb button{flex:none;width:auto;padding:0 10px;background:#ffffff66;color:#002433;font-weight:700}.gotob.buildb .sv2{background:#002433;color:#fff}.gotob.buildb button:disabled{opacity:.5}
+.gotob.buildb{background:#00b7ff;color:#002433;font-size:13px;line-height:1.25;flex-wrap:wrap;padding:6px 8px}.gotob.buildb>span{flex:1 1 100%}.bbtns{display:flex;gap:5px;flex:1 1 100%}.gotob.buildb button{flex:1;height:32px;font-size:12.5px;white-space:nowrap;width:auto;padding:0 4px;background:#ffffff66;color:#002433;font-weight:700}.gotob.buildb .sv2{background:#002433;color:#fff}.gotob.buildb button.on{background:#002433;color:#fff}.gotob.buildb button:disabled{opacity:.5}
 .scalebar{position:absolute;left:12px;bottom:108px;z-index:3;display:grid;gap:2px;font:700 12px Barlow,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 .scalebar i{display:block;height:6px;border:2px solid #fff;border-top:0;box-shadow:0 1px 2px #000}
 dialog.tall{max-height:62vh;overflow:auto}
@@ -196,7 +201,7 @@ table.kv{width:100%;border-collapse:collapse;font-size:15px}table.kv th{text-ali
     <div class="mtop">
       <div class="sbar"><input id="fq" type="search" placeholder="Search trail, area or county" aria-label="Search trails"><button class="btn" id="fOpen">Filters <span class="badge" id="fBadge" hidden></span></button></div>
       <div class="chips hs" id="fr" aria-label="Difficulty"></div>
-      <div class="gotob buildb" id="buildBar" hidden><span id="buildTxt"></span><button id="buildUndo" aria-label="Undo last section">↶</button><button id="buildSave" class="sv2">Save</button><button id="buildCan" aria-label="Stop building">✕</button></div>
+      <div class="gotob buildb" id="buildBar" hidden><span id="buildTxt"></span><div class="bbtns"><button id="buildUndo" aria-label="Undo last trail">↶ Undo</button><button id="buildSt">Set start</button><button id="buildEn">Set end</button><button id="buildSave" class="sv2">Save</button><button id="buildCan" aria-label="Stop building">✕</button></div></div>
       <div class="gotob" id="gotoBar" hidden><span id="gotoTxt"></span><button id="gotoX" aria-label="Stop navigating to this point">✕</button></div>
     </div>
     <div class="mctl"><button id="fab" class="fab" aria-label="Create: record a trip, drop a pin, build a route">+</button><button id="zlay" aria-label="Map layers and offline maps"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button><button id="zloc" aria-label="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fitb" aria-label="Fit all results">Fit</button></div>
@@ -276,10 +281,10 @@ table.kv{width:100%;border-collapse:collapse;font-size:15px}table.kv th{text-ali
 .fig{position:relative;height:200px;margin-top:6px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .empty{border:2px dashed var(--line);border-radius:12px;padding:20px;display:grid;gap:10px;justify-items:start}
 </style>
-<section class="view band" id="v-plan"><div class="wrap plan">
+<section class="view band" id="v-plan"><div class="wrap"><div class="chips pmode"><button class="chip" id="pmDay" aria-pressed="true">Day trip</button><button class="chip" id="pmMulti" aria-pressed="false">Multi-day trip</button></div><div class="plan" id="dayWrap">
   <div>
     <div class="pick">
-      <label>Trail<select id="pt"></select></label>
+      <label>Trail or route<select id="pt"></select></label>
       <div class="row"><label>Date<input type="date" id="pdate"></label><label>Leave home<input type="time" id="pdep" value="06:30"></label></div>
     </div>
     <div id="pout"></div>
@@ -312,6 +317,8 @@ table.kv{width:100%;border-collapse:collapse;font-size:15px}table.kv th{text-ali
       <p class="mut small" style="margin:0">The app doesn't know where stations are. Check the map with these buttons and enter the real distances; they're saved per trail.</p>
     </div></details>
   </aside>
+  </div>
+  <div id="mdWrap" hidden><div class="pick"><div class="row" style="align-items:end"><label>Trip<select id="mdSel"></select></label><div style="display:flex;gap:8px;flex:0 1 auto"><button class="btn" id="mdNew">New trip</button><button class="btn" id="mdDel">Delete</button></div></div></div><div id="mdBody" class="mdbody"></div></div>
 </div></section>
 
 <style>
@@ -489,7 +496,15 @@ textarea.sm{min-height:90px}
   <label class="chk"><input type="checkbox" id="layOsm"> Trail lines (OpenStreetMap)</label>
   <div class="small" style="display:flex;flex-wrap:wrap;gap:4px 14px"><span><i class="sw" style="background:#ff8c1a"></i>Dirt track</span><span><i class="sw" style="background:#e0322a"></i>4x4 / rough</span><span><i class="sw" style="background:#f2c230"></i>Unpaved road</span><span><i class="sw" style="background:repeating-linear-gradient(90deg,#b05cd6 0 6px,transparent 6px 10px)"></i>ATV / moto</span></div>
   <p class="small mut" style="margin:0">Topo and Satellite come from USGS The National Map. Trail lines are community data from OpenStreetMap and can include closed or private routes; the Forest Service MVUM is the legal word on what's open.</p>
-  <h3 style="font-size:24px;margin-top:6px">Offline maps</h3>
+  <h3 style="font-size:24px;margin-top:6px">Whole-state trails &amp; places</h3>
+  <p class="small" style="margin:0">Save every trail line, campground, restroom and boat ramp for a whole state on this phone. Panning around that state then shows them instantly, even with no signal. Best on Wi-Fi.</p>
+  <label>State<select id="pkSt"></select></label>
+  <div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden"><i id="pkBar" style="display:block;height:100%;width:0;background:#2e9d4f"></i></div>
+  <div class="small" id="pkMsg" aria-live="polite"></div>
+  <div class="row"><button class="btn pri" id="pkGo">Download</button><button class="btn" id="pkStop" hidden>Pause</button><button class="btn" id="pkRetry" hidden>Retry missed parts</button></div>
+  <label>Remind me to update saved states<select id="pkEvery"><option value="1">Every day</option><option value="7">Every week</option><option value="30">Every month</option><option value="0">Never</option></select></label>
+  <div class="small"><b>Saved states</b><ul id="pkList" style="margin:4px 0;padding-left:18px"></ul></div>
+  <h3 style="font-size:24px;margin-top:6px">Offline maps (satellite &amp; topo)</h3>
   <p class="small" style="margin:0">Move the map to the area you want first (or tap <b>Save offline</b> on a trail). Best on Wi-Fi. Saved areas refresh on their own when you have signal, and any map you look at online is saved too.</p>
   <div class="row"><label class="chk"><input type="checkbox" id="off_topo" checked> Topo</label><label class="chk"><input type="checkbox" id="off_sat" checked> Satellite</label></div>
   <label>Detail<select id="offZ"><option value="14">Good (smaller download)</option><option value="15" selected>Better</option><option value="16">Best</option><option value="17">Closest zoom (very big; small areas only)</option></select></label>
@@ -503,6 +518,7 @@ textarea.sm{min-height:90px}
 </div></dialog>
 <dialog id="phDlg"><img id="phImg" alt="Trip photo"><div class="row" style="padding:8px"><button class="btn" id="phClose">Close</button></div></dialog>
 <button id="updBar" hidden onclick="location.reload()" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:40;border:0;border-radius:999px;padding:10px 16px;background:#1a73e8;color:#fff;font:700 14px Barlow,sans-serif;box-shadow:0 4px 16px #0006">App updated: tap to refresh</button>
+<div id="packBar" class="packbar" hidden><span id="packTxt"></span><button id="packGo">Update</button><button id="packLater">Later</button></div>
 <div id="actBar" hidden><div><b id="abName"></b><span id="abTime"></span><span id="abRoute"></span><button class="lnk2" id="abCan">Cancel trip</button></div><button class="btn" id="abNav" aria-label="Follow me on the map">Follow</button><button class="btn" id="abPin">Pin</button><button class="btn" id="abBack">Back</button><button class="btn fin" id="abFin">Finish</button></div>
 
 
@@ -758,7 +774,7 @@ function osmLoad(key,data){const ws=Array.isArray(data)?data:data.w||[];
 const OSMF=new Map();
 async function osmFetchCells(L,force){const need=[];
   for(const [i,j] of L){const k=cellKey(i,j);if(OSMP.has(k)||(!force&&OSM.has(k)))continue;
-    if(!force){try{const got=await idbDo("readonly",s=>s.get(k),"osm");if(got){osmLoad(k,got.d);if(!(navigator.onLine&&Date.now()-got.at>12096e5))continue}}catch(e){}}
+    if(!force){try{const got=await idbDo("readonly",s=>s.get(k),"osm");if(got){osmLoad(k,got.d);if(got.pack||!(navigator.onLine&&Date.now()-got.at>12096e5))continue}}catch(e){}}
     if(!force&&Date.now()-(OSMF.get(k)||0)<45000)continue;need.push([i,j])}
   if(!need.length)return true;if(!navigator.onLine)return false;
   for(let n0=0;n0<need.length;n0+=6){const grp=need.slice(n0,n0+6);grp.forEach(([i,j])=>OSMP.add(cellKey(i,j)));
@@ -891,7 +907,7 @@ $("keyBtn").onclick=()=>{const o=$("keyP").hidden;$("keyP").hidden=!o;$("keyBtn"
 // ---------- layer + offline dialog ----------
 function setNote(){const l=S.layer||"sat";$("mnote").hidden=false;
   $("mnote").textContent=(l==="vec"?"Natural Earth":"USGS The National Map")+(S.osm!==false&&OSM.size?" · Trails © OpenStreetMap":"")+(S.radar?" · Radar: NWS NEXRAD via Iowa Mesonet":"")+(S.snow?" · Snow: NOAA NOHRSC":"")+(GEO.pos?" · GPS ±"+Math.round(GEO.pos.acc)+" m":"")}
-function layUI(){document.querySelectorAll("#layPick [data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(S.layer||"sat")));$("layOsm").checked=S.osm!==false;$("layRadar").checked=!!S.radar;$("layOff").checked=S.offroad!==false;$("layHike").checked=S.hike!==false;$("layPoi").checked=S.pois!==false;$("laySnow").checked=!!S.snow;$("offAuto").checked=S.autoRef!==false;offUI()}
+function layUI(){document.querySelectorAll("#layPick [data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===(S.layer||"sat")));$("layOsm").checked=S.osm!==false;$("layRadar").checked=!!S.radar;$("layOff").checked=S.offroad!==false;$("layHike").checked=S.hike!==false;$("layPoi").checked=S.pois!==false;$("laySnow").checked=!!S.snow;$("offAuto").checked=S.autoRef!==false;offUI();packUI()}
 $("zlay").onclick=()=>{layUI();$("layDlg").showModal()};
 $("layX").onclick=()=>$("layDlg").close();
 $("layDlg").addEventListener("click",e=>{if(e.target===$("layDlg"))$("layDlg").close()});
@@ -1089,7 +1105,7 @@ function drawMap(){cancelAnimationFrame(raf);raf=0;
     if(sel||(singles<=12&&span<7))lab+=`<text x="${c.x+14}" y="${c.y+4}" class="${sel?"sl":""}">${esc(t.n)}</text>`});
   let hm="";if(S.home){const x=X(S.home.lo),y=Y(S.home.la);if(x>-10&&x<W+10&&y>-10&&y<H+10)hm=`<g transform="translate(${x-9} ${y-9})"><path d="M1 9 9 1l8 8v8H1z" style="fill:var(--acc);stroke:#fff;stroke-width:2;stroke-linejoin:round"/></g>`}
   svg.innerHTML=`<style>#map .gr line{stroke:light-dark(#d4ccbd,#2c2620);stroke-width:1}#map .gr text{font:12px Barlow,sans-serif;fill:var(--mut)}#map .lb text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(#e9e3d6,#1d1915);stroke-width:4px;stroke-linejoin:round;pointer-events:none}#map .lb text.sl{font-size:15px;font-weight:700}</style>
-  <g class="gr">${g}</g>${hm}${gotoSvg(X,Y)}${snowSvg(X,Y)}${geoSvg(X,Y)}${elmSvg(X,Y)}<g class="lb">${lab}</g>${pins}${wpSvg(X,Y)}`;
+  <g class="gr">${g}</g>${hm}${gotoSvg(X,Y)}${snowSvg(X,Y)}${geoSvg(X,Y)}${elmSvg(X,Y)}<g class="lb">${lab}</g>${pins}${wpSvg(X,Y)}${buildSvg(X,Y)}`;
   P.C=C;renderCards();renderPeek();osmEnsure();wxChip();updScale()}
 function queue(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawMap()})}
 function zoom(f,cx,cy){if(!VB||!P)return;const {k,s,W,H}=P;cx=cx??W/2;cy=cy??H/2;const lo=VB.c+cx/(k*s),la=VB.b-cy/s;
@@ -1121,8 +1137,8 @@ function ptrEnd(e,cancel){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId
   lastTap={t:now,x:p.x,y:p.y};
   const el=document.elementFromPoint(e.clientX,e.clientY),hit=el&&el.closest&&el.closest("[data-w],[data-t],[data-c]");
   if(hit&&hit.dataset.w){const w=(S.wps||[]).find(x=>x.id===hit.dataset.w);if(w)wpOpen(w,false);return}
-  if(!hit){if(BUILD){const it=hitTrail(p.x,p.y);if(it)buildToggle(it);return}
-    const po=hitPoi(p.x,p.y);if(po){poiTap(po);return}const it=hitTrail(p.x,p.y);if(it){trailTap(it);return}
+  if(!hit){if(BUILD){buildTap(p.x,p.y);return}
+    const po=hitPoi(p.x,p.y);if(po){poiTap(po);return}const it=hitTrail(p.x,p.y);if(it){const q=screenToLL(p.x,p.y);LASTLL=[q.la,q.lo];trailTap(it);return}
     if(SNOWPTS)SNOWPTS=null;if(SEL!=null||SELW||VIEWR){SEL=null;SELW=null;VIEWR=null;drawMap()}else queue();return}
   if(hit.dataset.t!=null){select(+hit.dataset.t,false);return}
   const c=P.C[+hit.dataset.c];if(c){fit(c.m.map(({t})=>[t.la,t.lo]));drawMap()}}
@@ -1137,7 +1153,7 @@ function pillOf(t){const sIn=inSeason(t,new Date());return sIn===null?`<span cla
 function renderPeek(){const el=$("peek");if(SEL==null||(S.active&&+S.active.tid===SEL&&!peekMore&&GEO.follow)){el.hidden=true;$("mnote").hidden=false;return}
   const t=trails[SEL],d=distFromHome(t);el.hidden=false;$("mnote").hidden=true;
   el.innerHTML=`<button class="x" data-x aria-label="Close preview">✕</button><h3>${rIcon(t.r)}${esc(t.n)}</h3><div class="pk1">${RN[t.r]} · ${t.l==null?"Trail network":t.l+" mi "+({T:"one-way",O:"each way",L:"loop"}[t.t])}${d!=null?" · ~"+Math.round(d)+" mi away":""} ${doneP(t)}${pillOf(t)}</div>${routeLine(t)}
-  <div class="acts"><a class="btn pri" href="#plan" data-plan="${t.id}">Plan day</a><button class="btn" data-start="${t.id}">Start trail</button><button class="btn" data-more aria-expanded="${peekMore}">${peekMore?"Less":"More"}</button></div>
+  <div class="acts"><a class="btn pri" href="#plan" data-plan="${t.id}">Plan trip</a><button class="btn" data-start="${t.id}">Start trail</button><button class="btn" data-more aria-expanded="${peekMore}">${peekMore?"Less":"More"}</button></div>
   <div class="acts"${peekMore?"":" hidden"}><a class="btn" href="${gmaps(t)}" target="_blank" rel="noopener">Directions</a><button class="btn" data-off="${t.id}">Save offline</button>${RTM.has(t.id)?`<button class="btn" data-elev="${t.id}">Elevation</button><button class="btn" data-fly2="${t.id}">Fly over</button><button class="btn" data-snow="${t.id}">Snow check</button>`:""}<button class="btn" data-det="${t.id}">Details</button><a class="btn" href="https://earth.google.com/web/@${t.la},${t.lo},2500a,7000d,35y,0h,55t,0r" target="_blank" rel="noopener">Satellite 3D</a></div>`}
 let peekMore=false;
 $("peek").addEventListener("click",e=>{const fy=e.target.closest("[data-fly2]");if(fy){flyover(chainRoute(+fy.dataset.fly2),trails[+fy.dataset.fly2].n);return}const sw0=e.target.closest("[data-snow]");if(sw0){snowCheck(chainRoute(+sw0.dataset.snow),trails[+sw0.dataset.snow].n);return}const ev0=e.target.closest("[data-elev]");if(ev0){elevOpen(+ev0.dataset.elev);return}const rt0=e.target.closest("[data-rtry]");if(rt0){const id=+rt0.dataset.rtry;delete rtErr[id];if(RT[id]&&RT[id].none)delete RT[id];ensureRoute(id,true);return}if(e.target.closest("[data-more]")){peekMore=!peekMore;renderPeek();return}const rf=e.target.closest("[data-rfit]");if(rf){rtFit(+rf.dataset.rfit);return}
@@ -1145,7 +1161,7 @@ $("peek").addEventListener("click",e=>{const fy=e.target.closest("[data-fly2]");
     fit([[Math.min(t.la,la2)-.04,Math.min(t.lo,lo2)-.04],[Math.max(t.la,la2)+.04,Math.max(t.lo,lo2)+.04]]);VB.a+=(VB.b-VB.a)*.12;VB.b-=(VB.b-VB.a)*.12;drawMap();layUI();offUsage();$("layDlg").showModal();return}
   const st0=e.target.closest("[data-start]");if(st0){startTrail(+st0.dataset.start);return}
   if(e.target.closest("[data-x]")){SEL=null;drawMap();return}
-  const p=e.target.closest("[data-plan]");if(p){$("pt").value=p.dataset.plan;S.plan.t=p.dataset.plan;save();renderPlan()}
+  const p=e.target.closest("[data-plan]");if(p){$("pt").value=p.dataset.plan;S.plan.t=p.dataset.plan;save();setPMode("day")}
   const d=e.target.closest("[data-det]");if(d){const c=$("tc-"+d.dataset.det);if(c){c.querySelector("details").open=true;c.scrollIntoView({behavior:"smooth",block:"start"})}}});
 function renderCards(){
   const n=vis.length,all=curL.length;
@@ -1153,7 +1169,7 @@ function renderCards(){
   $("list").innerHTML=n?vis.map(({t,d})=>{const nH=(H[t.n]||[]).length;
     return `<article class="tr${t.id===SEL?" sel":""}" id="tc-${t.id}"><div class="trt"><h3><button class="tbtn" data-sel="${t.id}" aria-label="Show ${esc(t.n)} on the map">${rIcon(t.r)}${esc(t.n)}</button></h3><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${doneP(t)}${pillOf(t)}</span></div>
     ${meta(t,d)}
-    <div class="acts"><a class="btn pri" href="#plan" data-plan="${t.id}">Plan day</a><a class="btn" href="${gmaps(t)}" target="_blank" rel="noopener">Directions</a><button class="btn" data-start="${t.id}">Start trail</button></div>
+    <div class="acts"><a class="btn pri" href="#plan" data-plan="${t.id}">Plan trip</a><a class="btn" href="${gmaps(t)}" target="_blank" rel="noopener">Directions</a><button class="btn" data-start="${t.id}">Start trail</button></div>
     <details class="more"><summary>${nH?nH+" named spots, notes and links":"Notes and links"}</summary><div>
       <div class="small">${esc(seasonTxt(t))}. ${esc(t.note)}</div>
       ${hl(t)}
@@ -1163,7 +1179,7 @@ function renderCards(){
 }
 function renderList_compat(){renderList(false)}
 $("list").addEventListener("click",e=>{const st0=e.target.closest("[data-start]");if(st0){startTrail(+st0.dataset.start);return}
-  const p=e.target.closest("[data-plan]");if(p){$("pt").value=p.dataset.plan;S.plan.t=p.dataset.plan;save();renderPlan()}
+  const p=e.target.closest("[data-plan]");if(p){$("pt").value=p.dataset.plan;S.plan.t=p.dataset.plan;save();setPMode("day")}
   const sl=e.target.closest("[data-sel]");if(sl)select(+sl.dataset.sel,true);
   if(e.target.closest("[data-fitall]")){fitResults();drawMap()}
   const f=e.target.closest("[data-fire]");if(f){const t=trails[+f.dataset.fire];$("ffs").value=t.s;$("fft").value=t.id;renderFire()}});
@@ -1187,7 +1203,7 @@ function updSum(t){const v=curV(),vok=+v.tank>0&&+v.hwy>0&&+v.trl>0,g=t?S.gas[t.
   $("sumV").textContent=vok?(v.n||"Saved vehicle"):"Needs MPG and tank";$("sumV").classList.toggle("need",!vok);
   $("sumF").textContent=gok?"Leave "+S.fuel.start+"% · reserve "+S.fuel.res+"%":"Needs gas distances";$("sumF").classList.toggle("need",!gok)}
 function renderPlan(){
-  const t=trails[+$("pt").value];if(!t)return;updSum(t);
+  const t=planT($("pt").value);if(!t)return;updSum(t);
   if(!S.home){$("pout").innerHTML=`<div class="empty"><b>Set your home to see the full day.</b><span class="mut small">Drive times, the sunset check and fuel stops all start from home.</span><button class="btn pri" data-home>Set home</button></div>`;return}
   const spd=Math.max(20,+$("pspd").value||45),air=Math.max(0,+$("pair").value||0)/60,lun=Math.max(0,+$("plun").value||0)/60;
   const outMi=roadMi(S.home.la,S.home.lo,t.la,t.lo);const ela=t.t==="T"&&t.ela!=null?t.ela:t.la,elo=t.t==="T"&&t.elo!=null?t.elo:t.lo;
@@ -1209,7 +1225,7 @@ function renderPlan(){
   const sunPos=ss?Math.min(100,Math.max(0,(ss-start)/(tot*36e5)*100)):null;
   const inS=inSeason(t,new Date(y,mo-1,da));
   const multi=tot>16;
-  $("pout").innerHTML=`<h3 style="font-size:28px">${rIcon(t.r)} ${esc(t.n)}</h3>
+  $("pout").innerHTML=`<h3 style="font-size:28px">${t.custom?"":rIcon(t.r)} ${esc(t.n)}${t.custom?` <span class="small mut" style="font-family:Barlow">custom route · ${t.l} mi</span>`:""}</h3>
   <div class="big" style="margin-top:8px">${fmtH(tot)}</div><div class="mut">door to door · home around <b class="nowrap">${tf(home)}</b>${home.getDate()!==start.getDate()?" (next day)":""}</div>
   ${multi?`<p class="warn">Over 16 hours: plan this as a multi-day trip or camp near the trailhead.</p>`:""}
   ${late?`<p class="warn">You'd still be on trail after sunset. Leave earlier or cut the trail short.</p>`:""}
@@ -1219,9 +1235,9 @@ function renderPlan(){
   <div class="small mut">Orange line = sunset${ss?" at trailhead, "+tf(ss):""} (your device's time zone).</div>
   <div class="acts" style="margin-top:12px"><a class="btn pri" href="${gmaps(t)}" target="_blank" rel="noopener">Exact drive in Google Maps</a><button class="btn" id="shareTrip">Copy trip plan</button><a class="btn" href="#sos" id="toTrip">Edit trip plan</a></div>
   <div class="small mut" id="shareMsg" aria-live="polite"></div>
-  ${inS===null?`<p class="small">${esc(seasonTxt(t))}.</p>`:""}
+  ${inS===null&&!t.custom?`<p class="small">${esc(seasonTxt(t))}.</p>`:""}${t.custom?`<p class="small">Trail time assumes about 6 mph; change it under Timing if your route is rougher or easier.</p>`:""}
   ${net?`<p class="small">This is a trail network, so trail time is set to 5 h. Change it under Timing.</p>`:""}
-  ${t.t==="T"?`<p class="small">One-way route: the drive home starts from the far end${t.ela==null?" (end point not listed; using the start)":""}.</p>`:""}
+  ${t.t==="T"?`<p class="small">${t.custom?"Your route ends somewhere else":"One-way route"}: the drive home starts from the far end${t.ela==null?" (end point not listed; using the start)":""}.</p>`:""}
   <ol class="tl">${rows.map(r=>`<li${r[1]==="Fuel stop"?' class="fs"':""}><time>${tf(r[0])}</time><span><b>${r[1]}</b> · ${fmtH(r[2])}${r[1]==="Fuel stop"?` · add ~${r[3].add.toFixed(1)} gal · ${esc(r[3].why)}`:typeof r[3]==="number"?" · ~"+Math.round(r[3])+" mi":""}</span></li>`).join("")}<li><time>${tf(home)}</time><span><b>Home</b></span></li></ol>
   ${fuelHTML(fp,t)}`;
   lastFP=fok?fp:null;drawFuel();fillGas(t);planWx(t,$("pdate").value);
@@ -1244,7 +1260,7 @@ const gasUrl=(la,lo)=>"https://www.google.com/maps/search/gas+station/@"+la+","+
 function fillVeh(){$("vsel").innerHTML=S.vehicles.map((v,i)=>`<option value="${esc(v.id)}">${esc(v.n||"Vehicle "+(i+1))}</option>`).join("");$("vsel").value=S.vsel;
   const v=curV();$("vn").value=v.n||"";$("vhwy").value=v.hwy??"";$("vtrl").value=v.trl??"";$("vtank").value=v.tank??"";$("vrng").value=v.tank>0&&v.hwy>0?Math.round(v.tank*v.hwy):"";
   Object.entries(FK).forEach(([id,k])=>$(id).value=S.fuel[k]??"");fillGas()}
-function fillGas(t){t=t||trails[+$("pt").value];if(!t)return;const g=S.gas[t.id]||{},thru=t.t==="T"&&t.ela!=null;
+function fillGas(t){t=t||planT($("pt").value);if(!t)return;const g=S.gas[t.id]||{},thru=t.t==="T"&&t.ela!=null;
   [["flast","last"],["fexit","exit"]].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=g[k]??""});
   $("fexit").placeholder=t.t==="T"?"":"Same as before";
   $("gasIn").href=gasUrl(t.la,t.lo);$("gasOut").href=gasUrl(thru?t.ela:t.la,thru?t.elo:t.lo);
@@ -1260,7 +1276,7 @@ $("vn").addEventListener("input",()=>{curV().n=$("vn").value;const o=$("vsel").s
   if(id!=="vtrl")$("vrng").value=+v.tank>0&&+v.hwy>0?Math.round(v.tank*v.hwy):$("vrng").value;save();renderPlan()}));
 $("vrng").addEventListener("input",()=>{const v=curV(),r=+$("vrng").value,h=+$("vhwy").value;if(r>0&&h>0){v.tank=String(Math.round(r/h*10)/10);$("vtank").value=v.tank;save();renderPlan()}});
 Object.entries(FK).forEach(([id,k])=>$(id).addEventListener("input",()=>{S.fuel[k]=$(id).value;save();renderPlan()}));
-["flast","fexit"].forEach(id=>$(id).addEventListener("input",()=>{const t=trails[+$("pt").value];if(!t)return;const g=S.gas[t.id]=S.gas[t.id]||{};g[id==="flast"?"last":"exit"]=$(id).value;save();renderPlan()}));
+["flast","fexit"].forEach(id=>$(id).addEventListener("input",()=>{const t=planT($("pt").value);if(!t)return;const g=S.gas[t.id]=S.gas[t.id]||{};g[id==="flast"?"last":"exit"]=$(id).value;save();renderPlan()}));
 
 // Optimizer: run each highway leg as long as range allows (fewest stops), always top off at the LAST gas before the trailhead
 // so the trail starts as full as possible. Going home, stop at the first gas only if you can't pass it above reserve; otherwise run legs as long as range allows.
@@ -1336,12 +1352,12 @@ $("clist").addEventListener("click",e=>{const b=e.target.closest("[data-del]");i
 const vf={vm:"model",vc:"color",vp:"plate",vx:"comms"};
 Object.entries(vf).forEach(([id,k])=>{$(id).value=S.veh[k]||"";$(id).addEventListener("input",()=>{S.veh[k]=$(id).value;save();renderTrip()})});
 $("tpt").addEventListener("input",()=>renderTrip());
-function renderTrip(homeAt){const t=trails[+$("tpt").value];if(!t)return;const V=S.veh;const back=homeAt||lastHome;
-  const lines=[`TRIP PLAN — ${$("pdate").value||""}`,`Trail: ${t.n}, ${SN[t.s]} (${RN[t.r]})`,`Land manager: ${t.m}${t.c?" · "+t.c+" County":""}`,`Trailhead: ${t.la.toFixed(4)}, ${t.lo.toFixed(4)} (approx.)`,`Map: https://www.google.com/maps?q=${t.la},${t.lo}`,
+function renderTrip(homeAt){const t=planT($("tpt").value);if(!t)return;const V=S.veh;const back=homeAt||lastHome;
+  const lines=[`TRIP PLAN — ${$("pdate").value||""}`,t.custom?`Route: ${t.n} (custom, ${t.l} mi)`:`Trail: ${t.n}, ${SN[t.s]} (${RN[t.r]})`,t.m?`Land manager: ${t.m}${t.c?" · "+t.c+" County":""}`:"",`Trailhead: ${t.la.toFixed(4)}, ${t.lo.toFixed(4)} (approx.)`,`Map: https://www.google.com/maps?q=${t.la},${t.lo}`,
   `Vehicle: ${V.model||"________"} · ${V.color||"color ____"} · plate ${V.plate||"________"}`,`Comms: ${V.comms||"phone only"}`,
   `Expected home: ${back?back.toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"________"}`,
   `If you haven't heard from me 2 hours after that, call 911 or the ${t.c?t.c.split("/")[0].trim()+" County":"local county"} Sheriff and give them this message.`];
-  $("tptext").value=lines.join("\n")}
+  $("tptext").value=lines.filter(Boolean).join("\n")}
 $("tpcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("tptext").value);$("tpmsg").textContent="Copied. Paste it into a text to your contact."}catch(e){$("tptext").select();$("tpmsg").textContent="Copy blocked here: the text is selected, copy it manually."}};
 
 // ---------- active trail + logbook ----------
@@ -1517,7 +1533,7 @@ $("bkIn").addEventListener("change",async()=>{const f=$("bkIn").files[0];$("bkIn
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 try{if(!standalone&&!localStorage.getItem("otp-hint")){$("instHint").hidden=false}}catch(e){}
 $("instX").onclick=()=>{$("instHint").hidden=true;try{localStorage.setItem("otp-hint","1")}catch(e){}};
-const APPV="2026-12-17a";
+const APPV="2026-12-17d";
 if("serviceWorker" in navigator&&location.protocol==="https:"){const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;if(!S.active)location.reload();else{const b=$("updBar");if(b)b.hidden=false}});
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{})}
@@ -1662,7 +1678,7 @@ function groupOf(it){if(!it.n)return [it];const fam=it.c===4;const all=[];for(co
   while(q.length){const a=q.pop();for(const o of all)if(!seen.has(o)&&touch(a,o)){seen.add(o);q.push(o)}}
   // the same way can sit in two map cells: keep one copy of each
   const uniq=new Map();for(const o of seen)uniq.set(o.id??(o.f[0]+","+o.f[1]),o);return [...uniq.values()]}
-function drawSel(x,X,Ym){const L=[];if(SELW)L.push([SELW.items.map(o=>o.f),"#e91ec8"]);if(BUILD)L.push([BUILD.segs.map(s=>s.f32),"#00b7ff"]);if(VIEWR)L.push([VIEWR.f32,"#00b7ff"]);
+function drawSel(x,X,Ym){const L=[];if(SELW)L.push([SELW.items.map(o=>o.f),"#e91ec8"]);if(BUILD&&BUILD.legs.length){const lst=BUILD.legs[BUILD.legs.length-1];L.push([[toF32(lst.path.flatMap(p=>[p[1],p[0]]))],"#e91ec8"]);L.push([BUILD.f32||[],"#00b7ff"])}if(VIEWR)L.push([VIEWR.f32,"#00b7ff"]);
   const a=S.active;if(a&&a.rid){const r=(S.routes||[]).find(q=>q.id===a.rid);if(r)L.push([r.segs.map(s=>toF32(s.c)),"#ff6a13"])}
   x.lineJoin="round";x.lineCap="round";x.setLineDash([]);
   for(const [fs,col] of L){const path=()=>{x.beginPath();for(const f of fs)for(let i=0;i<f.length;i+=2){const sx=X(f[i]),sy=Ym(f[i+1]);i?x.lineTo(sx,sy):x.moveTo(sx,sy)}};
@@ -1712,7 +1728,7 @@ function trailTap(it){const items=groupOf(it),fam=it.c===4;SELW={items,name:it.n
   <p class="small mut">From OpenStreetMap, which volunteers keep up to date. "?" means it isn't recorded. The Forest Service motor-vehicle map (MVUM) and posted signs are the legal word on what's open.</p>`;
   $("tiDlg").showModal();$("tiDlg").scrollTop=0;
   $("tiX").onclick=()=>$("tiDlg").close();
-  $("tiAdd").onclick=()=>{if(!BUILD)buildStart();items.forEach(o=>buildToggle(o,true));$("tiDlg").close()};
+  $("tiAdd").onclick=()=>{if(!BUILD)buildStart();buildAdd(it,LASTLL);$("tiDlg").close()};
   $("tiStart").onclick=()=>{const r=saveRouteFrom(it.n||"Unnamed trail",items,true);$("tiDlg").close();startRoute(r.id)};
   $("tiFly").onclick=()=>{$("tiDlg").close();flyover(chainSegs(segs),it.n||"Trail")};
   $("tiElev").onclick=()=>{$("tiDlg").close();elevPath(it.n||"Trail",chainSegs(segs),SELW)};
@@ -1740,22 +1756,62 @@ function poiTap(p){const t=p.tg||{},nm=p.n||PT[p.ty][0];const web=t.website||t["
   $("poPin").onclick=()=>{$("tiDlg").close();wpOpen({la:p.la,lo:p.lo,n:nm,ty:p.ty==="camp"?"camp":p.ty==="th"?"trailhead":p.ty==="water"?"water":p.ty==="view"?"view":"other",note:[t.operator,ph,web].filter(Boolean).join(" · ")},true)}}
 
 // ---------- custom route builder ----------
-let BUILD=null,VIEWR=null;
+// ---------- custom route builder: trails join at junctions, start and end can be set by tapping ----------
+let BUILD=null,VIEWR=null,LASTLL=null;
 if(!Array.isArray(S.routes))S.routes=[];
-function buildStart(){BUILD={segs:[]};SELW=null;$("buildBar").hidden=false;buildUI();geoMsg("Tap trails on the map to add them to your route. Tap again to remove.")}
-function buildToggle(o,forceAdd){const key=o.id??(o.f[0]+","+o.f[1]);const i=BUILD.segs.findIndex(s=>s.key===key);
-  if(i>=0&&!forceAdd)BUILD.segs.splice(i,1);else if(i<0)BUILD.segs.push({key,n:o.n,c:fromF32(o.f),f32:o.f,id:o.id});buildUI();queue()}
-function buildUI(){if(!BUILD){$("buildBar").hidden=true;return}const mi=BUILD.segs.reduce((s,q)=>s+lenLL(segLL(q.f32)),0);
-  const names=[...new Set(BUILD.segs.map(s=>s.n).filter(Boolean))];
-  $("buildTxt").innerHTML=`<b>Building a route</b> · ${BUILD.segs.length} section${BUILD.segs.length===1?"":"s"} · ${mi.toFixed(1)} mi${names.length?`<br><span class="small">${esc(names.slice(0,4).join(" → "))}${names.length>4?"…":""}</span>`:""}`;
-  $("buildUndo").disabled=!BUILD.segs.length;$("buildSave").disabled=!BUILD.segs.length}
-$("buildUndo").onclick=()=>{if(BUILD&&BUILD.segs.length){BUILD.segs.pop();buildUI();queue()}};
+// a leg is one trail: its full line (path, [[lat,lon]]) and the stretch we use, from index i0 to i1 (either direction)
+const nearIdx=(path,ll)=>{let bi=0,bd=1e9;path.forEach((p,i)=>{const d=hav(p[0],p[1],ll[0],ll[1]);if(d<bd){bd=d;bi=i}});return [bi,bd]};
+const legPts=l=>l.i0<=l.i1?l.path.slice(l.i0,l.i1+1):l.path.slice(l.i1,l.i0+1).reverse();
+function junction(A,B){let best=[0,0,1e9];const sa=Math.max(1,Math.floor(A.length/400)),sb=Math.max(1,Math.floor(B.length/400));
+  for(let i=0;i<A.length;i+=sa)for(let j=0;j<B.length;j+=sb){const d=hav(A[i][0],A[i][1],B[j][0],B[j][1]);if(d<best[2])best=[i,j,d]}
+  // refine around the best pair at full resolution
+  const [ci,cj]=best;for(let i=Math.max(0,ci-sa);i<=Math.min(A.length-1,ci+sa);i++)for(let j=Math.max(0,cj-sb);j<=Math.min(B.length-1,cj+sb);j++){const d=hav(A[i][0],A[i][1],B[j][0],B[j][1]);if(d<best[2])best=[i,j,d]}
+  return best}
+function legOf(it,tapLL){const items=groupOf(it),path=chainSegs(items.map(o=>segLL(o.f)));return {n:it.n||"Unnamed track",path,i0:0,i1:path.length-1,tap:tapLL?nearIdx(path,tapLL)[0]:Math.floor(path.length/2),key:it.n?"n:"+it.n:"id:"+it.id}}
+function buildStart(){BUILD={legs:[],mode:null};SELW=null;$("buildBar").hidden=false;buildUI();geoMsg("Tap a trail to start. Tap the next trail and the route joins it where they meet.")}
+function buildAdd(it,tapLL){const L=BUILD.legs,leg=legOf(it,tapLL);
+  if(!L.length){L.push(leg);buildUI();queue();return}
+  const last=L[L.length-1];
+  if(last.key===leg.key){// tapping the same trail again moves the end point there
+    last.i1=nearIdx(last.path,tapLL)[0];buildUI();queue();return}
+  if(L.some(l=>l.key===leg.key)){geoMsg("That trail is already earlier in the route. Use ↶ to go back.");return}
+  const [ia,ib,d]=junction(last.path,leg.path);
+  leg.prevI1=last.i1;leg.prevI0=last.i0;
+  // the trail we're leaving: keep the side we came from, up to the junction
+  if(L.length===1&&!last.startSet){const tap=last.tap;last.i0=tap<=ia?0:last.path.length-1;if(last.i0===ia)last.i0=ia>last.path.length/2?0:last.path.length-1}
+  last.i1=ia;
+  // the new trail: from the junction toward where you tapped it
+  leg.i0=ib;const t=leg.tap;leg.i1=t>ib?leg.path.length-1:t<ib?0:(ib>leg.path.length/2?0:leg.path.length-1);
+  leg.gap=d>.1?d:0;L.push(leg);
+  if(leg.gap)geoMsg(`Those trails don't meet (closest ${fmtMi(d)} apart). They're joined with a straight dashed line.`);else setNote();
+  buildUI();queue()}
+function buildTap(sx,sy){const it=hitTrail(sx,sy);const ll=screenToLL(sx,sy),tapLL=[ll.la,ll.lo];
+  const L=BUILD.legs;
+  if(BUILD.mode&&L.length){const leg=BUILD.mode==="start"?L[0]:L[L.length-1],[i,d]=nearIdx(leg.path,tapLL);
+    if(d>.3){geoMsg("Tap on the route itself to set that point.");return}
+    if(BUILD.mode==="start"){leg.i0=i;leg.startSet=true}else leg.i1=i;BUILD.mode=null;buildUI();queue();return}
+  if(it)buildAdd(it,tapLL)}
+const legMi=l=>lenLL(legPts(l));
+function buildUI(){if(!BUILD){$("buildBar").hidden=true;return}const L=BUILD.legs,mi=L.reduce((s,l)=>s+legMi(l)+(l.gap||0),0);
+  BUILD.f32=L.map(l=>toF32(legPts(l).flatMap(p=>[p[1],p[0]])));
+  $("buildTxt").innerHTML=BUILD.mode?`<b>Tap the route to set the ${BUILD.mode} point</b>`:`<b>Route</b> · ${mi.toFixed(1)} mi${L.length?`<br><span class="small">${esc(L.map(l=>l.n).slice(-3).join(" → "))}${L.length>3?" (+"+(L.length-3)+")":""}</span>`:"<br><span class=small>Tap a trail to start</span>"}`;
+  $("buildUndo").disabled=!L.length;$("buildSave").disabled=!L.length;$("buildSt").disabled=!L.length;$("buildEn").disabled=!L.length;
+  $("buildSt").classList.toggle("on",BUILD.mode==="start");$("buildEn").classList.toggle("on",BUILD.mode==="end")}
+$("buildSt").onclick=()=>{if(BUILD){BUILD.mode=BUILD.mode==="start"?null:"start";buildUI()}};
+$("buildEn").onclick=()=>{if(BUILD){BUILD.mode=BUILD.mode==="end"?null:"end";buildUI()}};
+$("buildUndo").onclick=()=>{if(!BUILD||!BUILD.legs.length)return;const l=BUILD.legs.pop(),prev=BUILD.legs[BUILD.legs.length-1];if(prev&&l.prevI1!=null){prev.i1=l.prevI1;prev.i0=l.prevI0}buildUI();queue()};
 $("buildCan").onclick=()=>{BUILD=null;buildUI();setNote();queue()};
-$("buildSave").onclick=()=>{if(!BUILD||!BUILD.segs.length)return;const names=[...new Set(BUILD.segs.map(s=>s.n).filter(Boolean))];
-  $("rtName").value=names.length?names.slice(0,2).join(" + "):"My route";$("rtDlg").showModal();setTimeout(()=>$("rtName").select(),50)};
-$("rtForm").addEventListener("submit",e=>{e.preventDefault();const r=saveRouteFrom($("rtName").value.trim()||"My route",BUILD.segs.map(s=>({n:s.n,f:s.f32,id:s.id})),false);
-  BUILD=null;buildUI();$("rtDlg").close();renderRoutes();setNote();viewRoute(r.id)});
+$("buildSave").onclick=()=>{if(!BUILD||!BUILD.legs.length)return;const names=[...new Set(BUILD.legs.map(l=>l.n))];
+  $("rtName").value=names.length>1?names[0]+" to "+names[names.length-1]:names[0]||"My route";$("rtDlg").showModal();setTimeout(()=>$("rtName").select(),50)};
+$("rtForm").addEventListener("submit",e=>{e.preventDefault();const L=BUILD.legs;
+  // one continuous line, with a connector wherever two trails don't quite meet
+  const segs=[];L.forEach((l,k)=>{const pts=legPts(l);if(k&&l.gap){const a=legPts(L[k-1]).slice(-1)[0];segs.push({n:"connector",c:[a[1],a[0],pts[0][1],pts[0][0]]})}segs.push({n:l.n,c:pts.flatMap(p=>[+p[1].toFixed(5),+p[0].toFixed(5)])})});
+  const r=saveRouteFrom($("rtName").value.trim()||"My route",segs,false);BUILD=null;buildUI();$("rtDlg").close();renderRoutes();setNote();viewRoute(r.id)});
 $("rtCan").onclick=()=>$("rtDlg").close();
+function buildSvg(X,Y){if(!BUILD||!BUILD.legs.length)return "";const L=BUILD.legs,a=legPts(L[0])[0],z=legPts(L[L.length-1]).slice(-1)[0];
+  return `<circle cx="${X(a[1])}" cy="${Y(a[0])}" r="9" style="fill:#2e9d4f;stroke:#fff;stroke-width:3"/><text x="${X(a[1])}" y="${Y(a[0])+4}" text-anchor="middle" style="fill:#fff;font:700 10px Barlow,sans-serif">S</text>
+  <circle cx="${X(z[1])}" cy="${Y(z[0])}" r="9" style="fill:#c0392b;stroke:#fff;stroke-width:3"/><text x="${X(z[1])}" y="${Y(z[0])+4}" text-anchor="middle" style="fill:#fff;font:700 10px Barlow,sans-serif">E</text>`}
+
 function saveRouteFrom(name,items,temp){const segs=items.map(o=>({n:o.n,c:o.c&&o.c.length?o.c:fromF32(o.f)}));const mi=segs.reduce((s,q)=>{const g=[];for(let i=0;i<q.c.length;i+=2)g.push([q.c[i+1],q.c[i]]);return s+lenLL(g)},0);
   const r={id:"r"+Date.now().toString(36),name,segs,mi,created:Date.now(),temp:!!temp};S.routes=(S.routes||[]).filter(x=>!(x.temp&&temp));S.routes.push(r);save();return r}
 const routeSegsLL=r=>r.segs.map(q=>{const g=[];for(let i=0;i<q.c.length;i+=2)g.push([q.c[i+1],q.c[i]]);return g});
@@ -1772,10 +1828,11 @@ function gpxOf(name,segsLL,track){const e=s=>String(s).replace(/[<&>"]/g,c=>({"<
 async function shareFile(name,text,type){const file=new File([text],name,{type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function renderRoutes(){const R=(S.routes||[]).filter(r=>!r.temp);$("rtList").innerHTML=R.length?R.slice().reverse().map(r=>`<div class="rte"><div><b>${esc(r.name)}</b><div class="small mut">${r.mi.toFixed(1)} mi · ${r.segs.length} section${r.segs.length===1?"":"s"} · ${new Date(r.created).toLocaleDateString()}</div></div>
-  <div class="acts"><button class="btn" data-rv="${r.id}">View</button><button class="btn pri" data-rs="${r.id}">Start</button><button class="btn" data-rf="${r.id}">Fly over</button><button class="btn" data-re="${r.id}">Elevation</button><button class="btn" data-rn="${r.id}">Snow check</button><button class="btn" data-rg="${r.id}">GPX</button><button class="btn" data-rd="${r.id}">Delete</button></div></div>`).join(""):`<p class="small mut">No saved routes yet. Tap <b>+</b> on the map, then <b>Build a custom route</b>, and tap trails to add them.</p>`}
+function renderRoutes(){if(typeof refreshPlanOpts==="function")try{refreshPlanOpts()}catch(e){}const R=(S.routes||[]).filter(r=>!r.temp);$("rtList").innerHTML=R.length?R.slice().reverse().map(r=>`<div class="rte"><div><b>${esc(r.name)}</b><div class="small mut">${r.mi.toFixed(1)} mi · ${r.segs.length} section${r.segs.length===1?"":"s"} · ${new Date(r.created).toLocaleDateString()}</div></div>
+  <div class="acts"><button class="btn" data-rv="${r.id}">View</button><button class="btn pri" data-rs="${r.id}">Start</button><button class="btn" data-rp="${r.id}">Plan trip</button><button class="btn" data-rf="${r.id}">Fly over</button><button class="btn" data-re="${r.id}">Elevation</button><button class="btn" data-rn="${r.id}">Snow check</button><button class="btn" data-rg="${r.id}">GPX</button><button class="btn" data-rd="${r.id}">Delete</button></div></div>`).join(""):`<p class="small mut">No saved routes yet. Tap <b>+</b> on the map, then <b>Build a custom route</b>, and tap trails to add them.</p>`}
 let rdArm={id:null,t:0};
-$("rtList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,id=d.rv||d.rs||d.rf||d.re||d.rg||d.rd||d.rn,r=(S.routes||[]).find(x=>x.id===id);if(!r)return;
+$("rtList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,id=d.rv||d.rs||d.rf||d.re||d.rg||d.rd||d.rn||d.rp,r=(S.routes||[]).find(x=>x.id===id);if(!r)return;
+  if(d.rp){$("pt").value="r:"+id;S.plan.t="r:"+id;save();setPMode("day");location.hash="#plan";return}
   if(d.rv)viewRoute(id);if(d.rs)startRoute(id);if(d.rf)flyover(chainSegs(routeSegsLL(r)),r.name);if(d.re)elevPath(r.name,chainSegs(routeSegsLL(r)),r);if(d.rn){viewRoute(id);snowCheck(chainSegs(routeSegsLL(r)),r.name)}
   if(d.rg)shareFile(r.name.replace(/[^\w\- ]+/g,"")+".gpx",gpxOf(r.name,routeSegsLL(r),false),"application/gpx+xml");
   if(d.rd){if(rdArm.id!==id||Date.now()-rdArm.t>3000){rdArm={id,t:Date.now()};b.textContent="Tap again";return}S.routes=S.routes.filter(x=>x.id!==id);if(VIEWR&&VIEWR.id===id)VIEWR=null;save();renderRoutes();queue()}});
@@ -1894,6 +1951,91 @@ function updScale(){const el=$("scaleBar");if(!P||!VB){el.hidden=true;return}el.
   let pick=steps[0];for(const s of steps){const mi=s[1]==="ft"?s[0]/5280:s[0];if(mi/miPx<=110)pick=s}
   const mi=pick[1]==="ft"?pick[0]/5280:pick[0],px=Math.round(mi/miPx);$("scaleLine").style.width=px+"px";$("scaleTxt").textContent=pick[0]+" "+pick[1]}
 
+// ---------- plan targets: built-in trails or your own saved routes ----------
+function planT(v){v=String(v??"");if(v.startsWith("r:")){const r=(S.routes||[]).find(x=>x.id===v.slice(2));if(!r)return null;
+    const c0=r.segs[0].c,cl=r.segs[r.segs.length-1].c,la=c0[1],lo=c0[0],ela=cl[cl.length-1],elo=cl[cl.length-2],loop=hav(la,lo,ela,elo)<.3;
+    return {id:v,custom:true,n:r.name,r:2,l:+r.mi.toFixed(1),t:loop?"L":"T",la,lo,ela,elo,se:"",note:"",c:"",m:"",s:""}}
+  if(v==="")return null;const t=trails[+v];return t||null}
+function planOpts(withNone){const R=(S.routes||[]).filter(r=>!r.temp);
+  return (withNone?`<option value="">Rest day / no trail</option>`:"")+(R.length?`<optgroup label="My routes">${R.map(r=>`<option value="r:${r.id}">${esc(r.name)} (${r.mi.toFixed(1)} mi)</option>`).join("")}</optgroup>`:"")+`<optgroup label="Trails">${opts}</optgroup>`}
+function refreshPlanOpts(){const keep=$("pt").value,kt=$("tpt").value;$("pt").innerHTML=planOpts(false);$("tpt").innerHTML=planOpts(false);
+  if([...$("pt").options].some(o=>o.value===keep))$("pt").value=keep;if([...$("tpt").options].some(o=>o.value===kt))$("tpt").value=kt;if(PMODE==="multi")renderMulti()}
+
+// ---------- Day trip / Multi-day switch ----------
+let PMODE=S.pmode||"day";
+function setPMode(m){PMODE=m;S.pmode=m;save();$("pmDay").setAttribute("aria-pressed",m==="day");$("pmMulti").setAttribute("aria-pressed",m==="multi");
+  $("dayWrap").hidden=m!=="day";$("mdWrap").hidden=m!=="multi";if(m==="multi")renderMulti();else renderPlan()}
+$("pmDay").onclick=()=>setPMode("day");$("pmMulti").onclick=()=>setPMode("multi");
+
+// ---------- multi-day trips ----------
+if(!Array.isArray(S.trips))S.trips=[];
+const curTrip=()=>S.trips.find(x=>x.id===S.tripSel)||null;
+function newTrip(){const d=new Date();d.setDate(d.getDate()+7);const t={id:"t"+Date.now().toString(36),name:"New trip",start:iso(d),dep:"07:00",days:[{v:"",camp:null,notes:""},{v:"",camp:"home",notes:""}]};S.trips.push(t);S.tripSel=t.id;save();renderMulti()}
+const campOpts=(sel,lastDay)=>{const W=(S.wps||[]).slice().sort((a,b)=>(b.ty==="camp")-(a.ty==="camp"));
+  return `<option value="home"${sel==="home"?" selected":""}>Drive home tonight</option><option value=""${!sel?" selected":""}>Camp: not picked yet</option>`+W.map(w=>`<option value="w:${w.id}"${sel==="w:"+w.id?" selected":""}>Camp: ${esc(w.n)}${w.ty==="camp"?"":" ("+(WPT[w.ty]||WPT.other)[0].toLowerCase()+")"}</option>`).join("")};
+function campLL(c){if(!c||c==="home")return null;const w=(S.wps||[]).find(x=>"w:"+x.id===c);return w?{la:w.la,lo:w.lo,n:w.n}:null}
+function dayCalc(trip){const spd=Math.max(20,+$("pspd").value||45),air=Math.max(0,+$("pair").value||0)/60,lun=Math.max(0,+$("plun").value||0)/60;
+  const out=[];let pos=S.home?{la:S.home.la,lo:S.home.lo,n:"home"}:null;const [y,mo,da]=trip.start.split("-").map(Number);
+  trip.days.forEach((d,i)=>{const date=new Date(y,mo-1,da+i),t=planT(d.v),[hh,mm]=(trip.dep||"07:00").split(":").map(Number);const st=new Date(y,mo-1,da+i,hh,mm);
+    const r={i,date,t,st,legs:[],road:0,trail:0,hrs:0};
+    if(t){const toTH=pos?roadMi(pos.la,pos.lo,t.la,t.lo):0;const ela=t.ela??t.la,elo=t.elo??t.lo;
+      let th=trailHrs(t);if(th==null)th=5;const trMi=t.l!=null?(t.t==="O"?t.l*2:t.l):th*SPD[t.r];
+      r.road+=toTH;r.trail=trMi;r.hrs=toTH/spd+air*2+th+lun;r.legs.push(["Drive to "+(t.custom?"start":"trailhead"),toTH/spd,toTH],["On trail",th+air*2+lun,trMi]);
+      pos={la:t.t==="O"||t.t==="L"?t.la:ela,lo:t.t==="O"||t.t==="L"?t.lo:elo,n:"trail end"}}
+    const cl=d.camp==="home"?(S.home?{la:S.home.la,lo:S.home.lo,n:"home"}:null):campLL(d.camp);
+    if(cl&&pos){const m=roadMi(pos.la,pos.lo,cl.la,cl.lo);if(m>.2){r.road+=m;r.hrs+=m/spd;r.legs.push([d.camp==="home"?"Drive home":"Drive to camp",m/spd,m])}pos=cl}
+    r.end=new Date(st.getTime()+r.hrs*36e5);r.ss=t?sunset(date,t.la,t.lo):null;r.late=r.ss&&r.end>r.ss;r.camp=cl;out.push(r)});
+  return out}
+function renderMulti(){const T=curTrip(),el=$("mdBody");
+  $("mdSel").innerHTML=S.trips.length?S.trips.map(t=>`<option value="${t.id}"${t.id===S.tripSel?" selected":""}>${esc(t.name)}</option>`).join(""):`<option value="">No trips yet</option>`;
+  $("mdDel").disabled=!T;
+  if(!T){el.innerHTML=`<div class="empty"><b>Plan a trip that runs over several days.</b><span class="mut small">Each day can be one of the trails or one of your custom routes, with a camp for the night. Save campgrounds or spots as pins and they show up as camp choices.</span><button class="btn pri" id="mdNew2">Start a new trip</button></div>`;$("mdNew2").onclick=newTrip;return}
+  const R=dayCalc(T),V=curV(),vok=+V.tank>0&&+V.hwy>0&&+V.trl>0;
+  const road=R.reduce((s,r)=>s+r.road,0),trail=R.reduce((s,r)=>s+r.trail,0),gal=vok?road/+V.hwy+trail/+V.trl:null;
+  const fmtD=d=>d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});
+  el.innerHTML=`<div class="row"><label>Trip name<input id="mdName" value="${esc(T.name)}"></label></div>
+  <div class="row"><label>First day<input type="date" id="mdStart" value="${T.start}"></label><label>Leave each morning<input type="time" id="mdDep" value="${T.dep||"07:00"}"></label></div>
+  ${!S.home?`<p class="warn">Set your home (top right) so drive times from home can be worked out.</p>`:""}
+  <div class="mdsum"><div><b>${T.days.length}</b>days</div><div><b>${trail.toFixed(0)} mi</b>on trails</div><div><b>${road.toFixed(0)} mi</b>on roads</div><div><b>${gal!=null?gal.toFixed(0)+" gal":"—"}</b>${gal!=null?"fuel, about "+Math.ceil(gal/(+V.tank*.75))+" fill-ups":"add your vehicle for fuel"}</div></div>
+  ${R.map((r,i)=>{const d=T.days[i];return `<div class="mdday"><div class="mdh"><b>Day ${i+1}</b><span class="mut">${fmtD(r.date)}</span>${T.days.length>1?`<button class="lnk" data-mdrm="${i}">Remove</button>`:""}</div>
+    <label>Trail or route<select data-mdv="${i}">${planOpts(true)}</select></label>
+    <label>Tonight<select data-mdc="${i}">${campOpts(d.camp,i===T.days.length-1)}</select></label>
+    ${r.t||r.legs.length?`<div class="small">${r.legs.map(l=>`${esc(l[0])}: ${fmtH(l[1])}${l[2]?" · ~"+Math.round(l[2])+" mi":""}`).join("<br>")}</div>
+    <div><b>${fmtH(r.hrs)}</b> · leave ${tf(r.st)}, ${r.camp&&d.camp!=="home"?"at camp":"done"} around <b>${tf(r.end)}</b>${r.ss?` · sunset ${tf(r.ss)}`:""}</div>${r.late?`<p class="warn" style="margin:0">Finishes after sunset. Leave earlier, shorten the day or camp closer.</p>`:""}`:`<div class="small mut">Rest day${r.camp?" at "+esc(r.camp.n):""}.</div>`}
+    ${!d.camp&&i<T.days.length-1?`<div class="small warn">Pick a camp for tonight. Tap a campground on the map and use “Save as pin”.</div>`:""}
+    <div class="small" id="mdwx${i}"></div>
+    <label>Notes<input data-mdn="${i}" value="${esc(d.notes||"")}" placeholder="Permits, meet-up spot, gas stop…"></label>
+    ${r.t?`<div class="acts"><button class="btn" data-mdgo="${i}">View on map</button><button class="btn pri" data-mdst="${i}">Start day ${i+1}</button></div>`:""}</div>`}).join("")}
+  <div class="acts"><button class="btn" id="mdAdd">Add a day</button><button class="btn pri" id="mdShare">Copy trip plan for family</button><a class="btn" href="#fire">Fire restrictions</a></div>
+  <div class="small" id="mdMsg" aria-live="polite"></div>
+  <p class="small mut">Drive times use straight-line distance × 1.35 at your Timing settings on the Day trip page; mountain roads often take longer. Plan fuel stops: this app doesn't know where stations are.</p>`;
+  T.days.forEach((d,i)=>{const s=el.querySelector(`[data-mdv="${i}"]`);s.value=d.v||"";if(s.value!==(d.v||""))s.value=""});
+  // weather for days in the next week
+  R.forEach(async(r,i)=>{if(!r.t)return;const days=(r.date-new Date())/864e5;if(days>7||days<-1)return;const o=await wxFetch(r.t.la,r.t.lo);const box=$("mdwx"+i);if(!box||!o||!o.days)return;
+    const ds=o.days.filter(x=>x.t.slice(0,10)===iso(r.date));if(ds.length)box.innerHTML=ds.map(x=>`${wxIcon(x.s)} ${esc(x.n)}: ${x.temp}°${x.pop!=null?", "+x.pop+"% precip":""} · ${esc(x.s)}`).join("<br>")})}
+$("mdSel").onchange=()=>{S.tripSel=$("mdSel").value;save();renderMulti()};
+$("mdNew").onclick=newTrip;
+$("mdDel").onclick=()=>{const T=curTrip();if(!T)return;if($("mdDel").dataset.arm!=="1"){$("mdDel").dataset.arm="1";$("mdDel").textContent="Tap again";setTimeout(()=>{$("mdDel").dataset.arm="";$("mdDel").textContent="Delete"},3000);return}
+  S.trips=S.trips.filter(x=>x!==T);S.tripSel=S.trips[0]?.id||null;save();$("mdDel").dataset.arm="";$("mdDel").textContent="Delete";renderMulti()};
+$("mdBody").addEventListener("change",e=>{const T=curTrip();if(!T)return;const t=e.target,d=t.dataset;
+  if(t.id==="mdName"){T.name=t.value.trim()||"Trip";save();renderMulti();return}if(t.id==="mdStart"){T.start=t.value;save();renderMulti();return}if(t.id==="mdDep"){T.dep=t.value;save();renderMulti();return}
+  if(d.mdv!=null){T.days[+d.mdv].v=t.value;save();renderMulti()}if(d.mdc!=null){T.days[+d.mdc].camp=t.value||null;save();renderMulti()}if(d.mdn!=null){T.days[+d.mdn].notes=t.value;save()}});
+$("mdBody").addEventListener("click",e=>{const T=curTrip();if(!T)return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(b.id==="mdAdd"){const last=T.days[T.days.length-1];if(last.camp==="home")last.camp=null;T.days.push({v:"",camp:"home",notes:""});save();renderMulti()}
+  if(d.mdrm!=null){T.days.splice(+d.mdrm,1);if(T.days.length)T.days[T.days.length-1].camp=T.days[T.days.length-1].camp||"home";save();renderMulti()}
+  if(d.mdgo!=null){const v=T.days[+d.mdgo].v;if(v.startsWith("r:"))viewRoute(v.slice(2));else{location.hash="#trails";setTimeout(()=>select(+v,true),80)}}
+  if(d.mdst!=null){const v=T.days[+d.mdst].v;if(v.startsWith("r:"))startRoute(v.slice(2));else startTrail(+v)}
+  if(b.id==="mdShare")shareTripText(T)});
+async function shareTripText(T){const R=dayCalc(T),V=S.veh;const ll=p=>p.la.toFixed(4)+", "+p.lo.toFixed(4);
+  const lines=[`TRIP PLAN: ${T.name}`,`${R[0].date.toLocaleDateString()} to ${R[R.length-1].date.toLocaleDateString()} (${T.days.length} days)`,`Vehicle: ${V.model||"________"} · ${V.color||"color ____"} · plate ${V.plate||"________"} · comms: ${V.comms||"phone only"}`,""];
+  R.forEach((r,i)=>{lines.push(`Day ${i+1}, ${r.date.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})}: ${r.t?r.t.n:"rest day"}`);
+    if(r.t)lines.push(`  Start: ${ll(r.t)}  https://www.google.com/maps?q=${r.t.la},${r.t.lo}`);
+    if(r.camp)lines.push(`  ${T.days[i].camp==="home"?"Home":"Camp: "+r.camp.n} ${T.days[i].camp==="home"?"":ll(r.camp)+"  https://www.google.com/maps?q="+r.camp.la+","+r.camp.lo}`);
+    lines.push(`  Expected ${T.days[i].camp==="home"?"home":"at camp"} by about ${r.end.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}`);if(T.days[i].notes)lines.push("  Notes: "+T.days[i].notes)});
+  lines.push("",`If you haven't heard from me by the morning after the last day, call 911 or the county sheriff where I was going and give them this message.`);
+  const txt=lines.join("\n");try{if(navigator.share){await navigator.share({title:T.name,text:txt});return}}catch(e){if(e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(txt);$("mdMsg").textContent="Trip plan copied. Paste it into a text to your family."}catch(e){$("mdMsg").textContent="Couldn't copy here."}}
+
 function dropPinCenter(){if(!VB)return;wpOpen({la:IM((VB.a+VB.b)/2),lo:(VB.c+VB.d)/2,ty:"other"},true)}
 $("wpCopy").onclick=async()=>{const t=WED.la.toFixed(5)+", "+WED.lo.toFixed(5);try{await navigator.clipboard.writeText(t);$("wpInfo").textContent="Copied: "+t}catch(e){$("wpInfo").textContent=t+" (select and copy)"}};
 $("wpShare").onclick=async()=>{const n=$("wpName").value.trim()||"Location",t=`${n}: ${WED.la.toFixed(5)}, ${WED.lo.toFixed(5)}`,u=`https://maps.google.com/?q=${WED.la.toFixed(6)},${WED.lo.toFixed(6)}`;
@@ -1901,12 +2043,74 @@ $("wpShare").onclick=async()=>{const n=$("wpName").value.trim()||"Location",t=`$
   try{await navigator.clipboard.writeText(t+" "+u);$("wpInfo").textContent="Copied to share: "+t}catch(e){$("wpInfo").textContent=t+" "+u}};
 renderRoutes();if(S.snow){$("snowSec").hidden=false;snowLegend()}
 $("poiKey").innerHTML=Object.entries(PT).map(([k,[n,c]])=>{const cv=document.createElement("canvas");cv.width=cv.height=44;const x=cv.getContext("2d");x.scale(2,2);x.fillStyle=c;x.beginPath();if(x.roundRect)x.roundRect(0,0,22,22,5);else x.rect(0,0,22,22);x.fill();glyph(x,k,11,11);return `<span><img src="${cv.toDataURL()}" width="18" height="18" alt="" style="vertical-align:middle;margin-right:6px">${n}</span>`}).join("");
+// ---------- whole-state downloads of trails and places ----------
+const STBB={"WA":[45.57,-124.73,48.99,-116.88],"ID":[42.0,-117.22,48.99,-111.05],"MT":[44.38,-116.05,48.99,-104.04],"ND":[45.94,-104.05,48.99,-96.56],"MN":[43.5,-97.23,49.37,-89.5],"MI":[41.7,-90.41,48.31,-82.15],"OH":[38.41,-84.82,42.32,-80.52],"PA":[39.72,-80.52,42.54,-74.7],"NY":[40.5,-79.76,45.01,-71.86],"VT":[42.73,-73.44,45.01,-71.51],"NH":[42.7,-72.56,45.3,-70.7],"ME":[43.08,-71.08,47.46,-66.98],"AZ":[31.33,-114.82,37.0,-109.05],"CA":[32.53,-124.41,42.0,-114.12],"NM":[31.33,-109.05,37.0,-103.0],"TX":[25.84,-106.66,36.5,-93.51],"LA":[28.93,-94.04,33.01,-88.81],"MS":[30.18,-91.66,35.0,-88.09],"AL":[30.22,-88.49,35.01,-84.9],"FL":[24.54,-87.63,31.0,-80.03],"GA":[30.36,-85.61,35.0,-80.84],"SC":[32.03,-83.36,35.22,-78.57],"NC":[33.85,-84.32,36.61,-75.45],"VA":[36.54,-83.67,39.45,-75.24],"MD":[37.93,-79.49,39.72,-75.04],"DE":[38.45,-75.79,39.84,-75.04],"NJ":[38.92,-75.56,41.36,-73.91],"CT":[41.0,-73.72,42.05,-71.8],"RI":[41.15,-71.88,42.02,-71.12],"MA":[41.24,-73.51,42.89,-69.92],"OR":[42.0,-124.57,46.26,-116.45],"UT":[37.0,-114.04,42.0,-109.05],"WY":[41.0,-111.05,45.0,-104.05],"NV":[35.0,-120.0,42.0,-114.04],"CO":[37.0,-109.05,41.0,-102.04],"SD":[42.52,-104.06,45.94,-96.45],"NE":[40.0,-104.05,43.0,-95.32],"KS":[37.0,-102.05,40.0,-94.61],"OK":[33.65,-103.0,37.0,-94.44],"IA":[40.38,-96.64,43.5,-90.14],"MO":[35.99,-95.77,40.62,-89.12],"WI":[42.49,-92.9,47.31,-86.25],"IL":[36.98,-91.52,42.51,-87.02],"KY":[36.5,-89.58,39.15,-81.97],"AR":[33.01,-94.62,36.5,-89.67],"TN":[34.98,-90.31,36.69,-81.66],"WV":[37.2,-82.64,40.65,-77.73],"IN":[37.78,-88.11,41.76,-84.78]};
+const PK=3;// each request covers 3×3 map cells (0.6° square)
+const packChunks=st=>{const [s,w,n,e]=STBB[st],L=[];for(let i=Math.floor(s/CELL);i<=Math.floor(n/CELL);i+=PK)for(let j=Math.floor(w/CELL);j<=Math.floor(e/CELL);j+=PK)L.push([i,j]);return L};
+const getPacks=()=>{try{return JSON.parse(localStorage.getItem("otp-packs")||"{}")}catch(e){return {}}};
+const putPacks=o=>{try{localStorage.setItem("otp-packs",JSON.stringify(o))}catch(e){}};
+let PACK=null;// running download {st, chunks, i, fail:[], stop}
+async function packChunk(i0,j0,st){const s=i0*CELL,w=j0*CELL,n=(i0+PK)*CELL,e=(j0+PK)*CELL;
+  for(let attempt=0;attempt<3;attempt++){const j=await ovp(osmQuery(s.toFixed(3),w.toFixed(3),n.toFixed(3),e.toFixed(3)),180);
+    if(j){const d=osmParse(j);for(let a=0;a<PK;a++)for(let b=0;b<PK;b++){const ci=i0+a,cj=j0+b,k=cellKey(ci,cj),cs=ci*CELL,cw=cj*CELL,inC=(la,lo)=>la>=cs&&la<cs+CELL&&lo>=cw&&lo<cw+CELL;
+        const part={w:d.w.filter(([,,arr])=>{for(let q=0;q<arr.length;q+=2)if(inC(arr[q+1],arr[q]))return true;return false}),p:d.p.filter(p=>inC(p[1],p[2]))};
+        if(OSM.has(k))osmLoad(k,part);try{await idbDo("readwrite",x=>x.put({d:part,at:Date.now(),pack:st},k),"osm")}catch(err){}}
+      return true}
+    if(!navigator.onLine)return false;await new Promise(r=>setTimeout(r,4000*(attempt+1)))}
+  return false}
+async function packRun(st,onlyFailed){if(PACK)return;const P0=getPacks(),info=P0[st]||{};
+  const all=packChunks(st),todo=onlyFailed&&info.fail?info.fail.map(k=>k.split(",").map(Number)):info.resume&&info.resume.length?info.resume.map(k=>k.split(",").map(Number)):all;
+  PACK={st,todo,done:0,fail:[],stop:false,t0:Date.now()};wakeOn2(true);packUI();
+  const left=new Set(todo.map(c=>c.join(",")));
+  for(const [i,j] of todo){if(PACK.stop||!navigator.onLine)break;const ok=await packChunk(i,j,st);PACK.done++;left.delete(i+","+j);if(!ok)PACK.fail.push(i+","+j);
+    const P=getPacks();P[st]=Object.assign(P[st]||{},{resume:[...left].concat(PACK.fail),started:P[st]?.started||Date.now()});putPacks(P);packUI()}
+  const P=getPacks(),finished=!PACK.stop&&navigator.onLine&&left.size===0;
+  P[st]=Object.assign(P[st]||{},finished?{at:Date.now(),resume:[],fail:PACK.fail,chunks:all.length}:{resume:[...left].concat(PACK.fail),fail:PACK.fail});putPacks(P);
+  const msg=finished?(PACK.fail.length?`${SN[st]} saved, except ${PACK.fail.length} part${PACK.fail.length>1?"s":""} the server didn't send. Tap "Retry missed parts".`:`${SN[st]} trails and places are saved on this phone.`):`Paused. ${left.size} of ${all.length} parts left; it picks up where it stopped.`;
+  PACK=null;wakeOn2(false);packUI(msg);queue()}
+async function wakeOn2(on){try{if(on&&"wakeLock" in navigator){window.__pw=await navigator.wakeLock.request("screen")}else if(window.__pw){window.__pw.release();window.__pw=null}}catch(e){}}
+const ago2=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?"today":d===1?"yesterday":d+" days ago"};
+function packUI(msg){const P=getPacks(),st=$("pkSt").value;const all=packChunks(st).length;
+  if(PACK){const pct=PACK.done/PACK.todo.length,el=(Date.now()-PACK.t0)/1000,eta=PACK.done?el/PACK.done*(PACK.todo.length-PACK.done):PACK.todo.length*12;
+    $("pkBar").style.width=(pct*100)+"%";$("pkMsg").textContent=`Downloading ${SN[PACK.st]}: ${PACK.done} of ${PACK.todo.length} parts${PACK.fail.length?` (${PACK.fail.length} missed)`:""} · about ${Math.max(1,Math.round(eta/60))} min left. Keep Further open; the screen stays on.`;
+    $("pkGo").hidden=true;$("pkStop").hidden=false;$("pkRetry").hidden=true}
+  else{$("pkGo").hidden=false;$("pkStop").hidden=true;const i=P[st]||{};$("pkBar").style.width=i.at?"100%":"0";
+    $("pkGo").textContent=i.resume&&i.resume.length?"Resume download":i.at?"Update now":"Download "+SN[st];
+    $("pkRetry").hidden=!(i.at&&i.fail&&i.fail.length&&!(i.resume&&i.resume.length));
+    $("pkMsg").textContent=msg||(i.at?`Saved ${ago2(i.at)}. Updating takes about ${Math.round(all*10/60)} minutes on good signal.`:`${all} parts, about ${Math.round(all*10/60)}–${Math.round(all*25/60)} minutes on Wi-Fi. Trails and places for the whole state then load instantly, with or without signal.`)}
+  const saved=Object.entries(P).filter(([,v])=>v.at);
+  $("pkList").innerHTML=saved.length?saved.map(([k,v])=>`<li>${esc(SN[k])}: saved ${ago2(v.at)} <button class="lnk" data-pkrm="${k}">Remove</button></li>`).join(""):"<li class='mut'>No states saved yet.</li>";
+  $("pkEvery").value=String(S.packEvery??7)}
+$("pkSt").innerHTML=Object.keys(STBB).sort((a,b)=>SN[a].localeCompare(SN[b])).map(k=>`<option value="${k}">${esc(SN[k])}</option>`).join("");
+$("pkSt").value=(S.home&&STBB[S.home.st])?S.home.st:"CO";
+$("pkSt").onchange=()=>packUI();
+$("pkGo").onclick=()=>{if(!navigator.onLine){packUI("You need signal (Wi-Fi is best) to download.");return}packRun($("pkSt").value)};
+$("pkRetry").onclick=()=>packRun($("pkSt").value,true);
+$("pkStop").onclick=()=>{if(PACK)PACK.stop=true;$("pkMsg").textContent="Stopping after this part…"};
+$("pkEvery").onchange=()=>{S.packEvery=+$("pkEvery").value;save()};
+$("pkList").addEventListener("click",async e=>{const b=e.target.closest("[data-pkrm]");if(!b)return;const st=b.dataset.pkrm;
+  if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Tap again to remove";return}
+  for(const [i,j] of packChunks(st))for(let a=0;a<PK;a++)for(let c=0;c<PK;c++){const k=cellKey(i+a,j+c);try{await idbDo("readwrite",x=>x.delete(k),"osm")}catch(err){}OSM.delete(k);POIS.delete(k)}
+  const P=getPacks();delete P[st];putPacks(P);packUI(SN[st]+" removed.");queue()});
+// reminder to refresh saved states
+function packNag(){const P=getPacks(),ev=S.packEvery??7;if(!ev||PACK)return;const now=Date.now();
+  const due=Object.entries(P).filter(([,v])=>v.at&&now-v.at>ev*864e5&&now-(v.snooze||0)>864e5).map(([k])=>k);
+  const res=Object.entries(P).filter(([,v])=>v.resume&&v.resume.length).map(([k])=>k);
+  const b=$("packBar");if(!navigator.onLine||(!due.length&&!res.length)){b.hidden=true;return}
+  const st=res[0]||due[0];b.dataset.st=st;$("packTxt").textContent=res.length?`${SN[st]} download didn't finish.`:`${SN[st]} trails were saved ${ago2(P[st].at)}. Update for any changes?`;
+  $("packGo").textContent=res.length?"Resume":"Update";b.hidden=false}
+$("packGo").onclick=()=>{const st=$("packBar").dataset.st;$("packBar").hidden=true;$("pkSt").value=st;layUI();offUsage();$("layDlg").showModal();packRun(st)};
+$("packLater").onclick=()=>{const st=$("packBar").dataset.st,P=getPacks();if(P[st]){P[st].snooze=Date.now();putPacks(P)}$("packBar").hidden=true};
+setTimeout(packNag,5000);window.addEventListener("online",()=>setTimeout(packNag,3000));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(packNag,3000)});
+
 // ---------- routing ----------
 const V=["trails","plan","log","fire","sos"];let routed=false;
 function route(){const h=location.hash.slice(1);const v=V.includes(h)?h:"trails";V.forEach(x=>{$("v-"+x).classList.toggle("on",x===v)});document.querySelectorAll("nav.tabs a").forEach(a=>{a.removeAttribute("aria-current");if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page")});if(v==="plan")renderPlan();if(v==="sos")renderTrip();if(v==="log"){renderLog();renderRoutes()}if(routed)window.scrollTo(0,0);routed=true}
 window.addEventListener("hashchange",route);
 function renderAll(){homeLabel();renderList(true);renderPlan();renderFire();renderContacts()}
-renderAll();renderLog();showBar();route();loadBase();if(S.active){geoStart();wakeOn()}
+refreshPlanOpts();if(S.plan.t!=null&&[...$("pt").options].some(o=>o.value===String(S.plan.t)))$("pt").value=S.plan.t;
+renderAll();renderLog();showBar();route();setPMode(PMODE);loadBase();if(S.active){geoStart();wakeOn()}
 
 // ---------- account sync ----------
 (async()=>{try{const u=await claude.use("user");db=await claude.use("db");if(!db||!u){connectLog(null);return}const id=await u.id();docRef=db.collection("data/users/"+id).doc("profile");connectLog(id);
