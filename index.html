@@ -790,6 +790,18 @@ const CXU="https://maps.codot.gov/server/rest/services/Hosted/CPW_Trails/Feature
 const CXT="feature_id,name,type,surface,hiking,horse,bike,motorcycle,atv,ohv_gt_50,highway_ve,dogs,access,manager,url,trail_num";
 const CXH="feature_id,name,type,bathrooms,fee,water,manager";
 const inCO=(s,w,n,e)=>n>36.95&&s<41.05&&e>-109.1&&w<-102.0;
+// ArcGIS servers that don't allow other websites to read them (CORS) still answer in "JSONP" form, loaded like a script
+const ARCJ=new Map();let jpN=0;
+function jsonp(url,ms){return new Promise((ok,no)=>{const cb="__arc"+(++jpN)+"_"+Date.now().toString(36),s=document.createElement("script");let done=false;
+  const end=()=>{done=true;clearTimeout(t);window[cb]=()=>{};s.remove()};
+  const t=setTimeout(()=>{if(!done){end();no(Object.assign(new Error("timed out"),{name:"AbortError"}))}},ms||60000);
+  window[cb]=d=>{if(!done){end();ok(d)}};s.onerror=()=>{if(!done){end();no(new Error("couldn't connect"))}};
+  s.src=url+(url.includes("?")?"&":"?")+"callback="+cb;document.head.appendChild(s)})}
+async function arcGet(url,ms){const h=new URL(url).host;
+  if(ARCJ.get(h)!=="jsonp"){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||60000);const r=await fetch(url,{signal:ac.signal});clearTimeout(tm);
+      if(!r.ok)throw Object.assign(new Error("server said "+r.status),{http:1});return await r.json()}
+    catch(e){if(e.http||e.name==="AbortError")throw e;ARCJ.set(h,"jsonp")}}
+  return await jsonp(url,ms)}
 const CXST={ok:null,err:"",at:0};
 const cxOn=()=>S.cotrex!==false;
 async function cxQuery(layer,s,w,n,e,fields){const out=[];
@@ -797,9 +809,9 @@ async function cxQuery(layer,s,w,n,e,fields){const out=[];
     const q=new URLSearchParams({where:"1=1",geometry:[w,s,e,n].map(v=>(+v).toFixed(4)).join(","),geometryType:"esriGeometryEnvelope",inSR:"4326",spatialRel:"esriSpatialRelIntersects",
       outFields:fields,outSR:"4326",returnGeometry:"true",geometryPrecision:"5",maxAllowableOffset:"0.00002",orderByFields:"fid",resultOffset:String(off),resultRecordCount:"2000",f:"json"});
     let j=null;
-    for(let a=0;a<2&&!j;a++){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);const r=await fetch(CXU+layer+"/query?"+q,{signal:ac.signal});clearTimeout(tm);
-        if(r.ok){const x=await r.json();if(x&&!x.error)j=x;else CXST.err="server error"+(x&&x.error&&x.error.message?": "+x.error.message:"")}else CXST.err="server said "+r.status}
-      catch(er){CXST.err=er.name==="AbortError"?"timed out":"couldn't connect"}}
+    for(let a=0;a<2&&!j;a++){try{const x=await arcGet(CXU+layer+"/query?"+q,60000);
+        if(x&&!x.error)j=x;else CXST.err="server error"+(x&&x.error&&x.error.message?": "+x.error.message:"")}
+      catch(er){CXST.err=er.name==="AbortError"?"timed out":er.http?er.message:"couldn't connect"}}
     if(!j){CXST.ok=false;CXST.at=Date.now();return null}
     out.push(...(j.features||[]));if(!j.exceededTransferLimit)break}
   CXST.ok=true;CXST.err="";CXST.at=Date.now();return out}
@@ -1629,7 +1641,7 @@ $("bkIn").addEventListener("change",async()=>{const f=$("bkIn").files[0];$("bkIn
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 try{if(!standalone&&!localStorage.getItem("otp-hint")){$("instHint").hidden=false}}catch(e){}
 $("instX").onclick=()=>{$("instHint").hidden=true;try{localStorage.setItem("otp-hint","1")}catch(e){}};
-const APPV="2026-12-18b";
+const APPV="2026-12-18c";
 if("serviceWorker" in navigator&&location.protocol==="https:"){const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||rl)return;rl=true;if(!S.active)location.reload();else{const b=$("updBar");if(b)b.hidden=false}});
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{})}
@@ -2082,11 +2094,11 @@ function ovOn(id,v){S[id]=v;save();OVK[id]="";const c=$("lay_"+id);if(c)c.checke
 // what's at a spot: land manager, and the MVUM road/trail near it
 const AG={BLM:"Bureau of Land Management (public land)",USFS:"National Forest (public land)",FS:"National Forest (public land)",NPS:"National Park Service",FWS:"US Fish & Wildlife",USFW:"US Fish & Wildlife",BOR:"Bureau of Reclamation",DOD:"Military: no entry",BIA:"Tribal land: permission needed",ST:"State land",STATE:"State land",SDOL:"State land",PVT:"Private: permission needed",PRIV:"Private: permission needed",LG:"City or county land",LOC:"City or county land",UND:"Unknown owner",UNK:"Unknown owner",OTHFE:"Other federal"};
 async function landAt(la,lo){try{const q=new URLSearchParams({geometry:lo+","+la,geometryType:"esriGeometryPoint",inSR:"4326",spatialRel:"esriSpatialRelIntersects",outFields:"ADMIN_AGENCY_CODE,ADMIN_UNIT_NAME,ADMIN_UNIT_TYPE",returnGeometry:"false",f:"json"});
-  const j=await (await fetch(OVL.land.url+"/1/query?"+q)).json();const f=(j.features||[])[0];if(!f)return {t:"No ownership record here",c:""};const a=f.attributes||{},c=String(a.ADMIN_AGENCY_CODE||"").toUpperCase();
+  const j=await arcGet(OVL.land.url+"/1/query?"+q,20000);const f=(j.features||[])[0];if(!f)return {t:"No ownership record here",c:""};const a=f.attributes||{},c=String(a.ADMIN_AGENCY_CODE||"").toUpperCase();
   return {t:(AG[c]||c||"Unknown")+(a.ADMIN_UNIT_NAME&&!/^PVT|PRIV|UND|UNK/.test(c)?" · "+a.ADMIN_UNIT_NAME+(a.ADMIN_UNIT_TYPE?" "+a.ADMIN_UNIT_TYPE.toLowerCase().replace(/_/g," "):""):""),c}}catch(e){return null}}
 const MVF=[["passengervehicle","Passenger car"],["highclearancevehicle","High-clearance vehicle"],["fourwd_gt50inches","4x4 over 50\""],["atv","ATV"],["other_ohv_lt50inches","UTV / OHV under 50\""],["motorcycle","Motorcycle"],["e_bike_class1","E-bike class 1"]];
 async function mvumAt(la,lo){const d=.0004;const q=new URLSearchParams({geometry:[lo-d,la-d,lo+d,la+d].join(","),geometryType:"esriGeometryEnvelope",inSR:"4326",spatialRel:"esriSpatialRelIntersects",outFields:"*",returnGeometry:"false",f:"json"});
-  const out=[];for(const L of [1,2]){try{const j=await (await fetch(OVL.mvum.url+"/"+L+"/query?"+q)).json();for(const f of j.features||[])out.push(f.attributes||{})}catch(e){return null}}return out}
+  const out=[];for(const L of [1,2]){try{const j=await arcGet(OVL.mvum.url+"/"+L+"/query?"+q,20000);for(const f of j.features||[])out.push(f.attributes||{})}catch(e){return null}}return out}
 function mvumRows(a){const g=k=>{for(const kk in a)if(kk.toLowerCase()===k)return a[kk];return null};const rows=[];
   for(const [k,lab] of MVF){const v=String(g(k)||"").trim(),dt=String(g(k.replace(/inches$/,"")+"_datesopen")||g(k+"_datesopen")||g(k+"_dur")||"").trim();
     if(!v||/^n\/?a$/i.test(v))continue;const st=/open|yes/i.test(v)?"yes":/closed|^no$/i.test(v)?"no":"maybe";rows.push([lab,st,v+(dt&&!/^n\/?a$/i.test(dt)?" · "+dt:"")])}
